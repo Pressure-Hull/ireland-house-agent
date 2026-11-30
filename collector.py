@@ -9,6 +9,7 @@ MAX_WALK_MINS = 22
 MAX_TRAIN_MINS = 105
 
 STATE_FILE, OUTPUT_FILE, GEO_CACHE_FILE = "seen_houses.json", "listings.json", "geo_cache.json"
+HOST = "https://" + "www.myhome.ie"
 
 TRAIN_STATIONS = {
     "Athlone": (53.4272, -7.9372, 85, "Heuston", True),
@@ -23,12 +24,12 @@ TRAIN_STATIONS = {
     "Ballina": (54.1086, -9.1608, 220, "Heuston", False),
 }
 
-SEARCH_TARGETS = [
-    ("Athlone", "https://myhome.ie"),
-    ("Portlaoise", "https://myhome.ie"),
-    ("Dundalk", "https://myhome.ie"),
-    ("Tullamore", "https://myhome.ie"),
-    ("Longford", "https://myhome.ie"),
+COUNTIES = [
+    ("Athlone", "westmeath"),
+    ("Portlaoise", "laois"),
+    ("Dundalk", "louth"),
+    ("Tullamore", "offaly"),
+    ("Longford", "longford"),
 ]
 
 EXCLUDED_RE = re.compile(r"\b(apartment|flat|duplex|studio)\b", re.I)
@@ -44,11 +45,12 @@ def haversine_km(lat1, lon1, lat2, lon2):
 
 
 def nearest_station(lat, lon):
-    best = min(
-        ((n, haversine_km(lat, lon, slat, slon), tm, term, col) for n, (slat, slon, tm, term, col) in TRAIN_STATIONS.items()),
+    best_name, best_km, train_m, term, col = min(
+        ((n, haversine_km(lat, lon, slat, slon), tm, trm, c) for n, (slat, slon, tm, trm, c) in TRAIN_STATIONS.items()),
         key=lambda x: x,
     )
-    return best[0], round(((best[1] * 1.25) / 5.0) * 60), best[2], best[3], best[4]
+    walk_m = round(((best_km * 1.25) / 5.0) * 60)
+    return best_name, walk_m, train_m, term, col
 
 
 def address_from_url(url):
@@ -59,14 +61,18 @@ def address_from_url(url):
 def geocode(address, town, cache):
     key = f"{address} | {town}"
     if key in cache:
-        return tuple(cache[key]) if cache[key] else None
+        val = cache.get(key)
+        return (val, val) if val else None
+    nom_url = "https://" + "nominatim.openstreetmap.org/search"
     for q in (f"{address}, Ireland", f"{address}, {town}, Ireland"):
         try:
-            r = requests.get("https://openstreetmap.org", params={"q": q, "format": "json", "limit": 1}, headers={"User-Agent": "IrelandHouseAgent/1.4"}, timeout=10).json()
+            r = requests.get(nom_url, params={"q": q, "format": "json", "limit": 1}, headers={"User-Agent": "IrelandHouseAgent/1.5"}, timeout=10).json()
             time.sleep(1.1)
             if r:
-                cache[key] = [float(r[0]["lat"]), float(r[0]["lon"])]
-                return tuple(cache[key])
+                first = next(iter(r))
+                lat, lon = float(first["lat"]), float(first["lon"])
+                cache[key] = [lat, lon]
+                return (lat, lon)
         except Exception:
             pass
     cache[key] = None
@@ -81,10 +87,10 @@ def scrape_and_evaluate():
         browser = p.chromium.launch(headless=True)
         page = browser.new_context(user_agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36").new_page()
 
-        for town, base_url in SEARCH_TARGETS:
+        for town, county in COUNTIES:
             town_cards, seen_urls = [], set()
             for pg in (1, 2):
-                url = f"{base_url}&page={pg}"
+                url = f"{HOST}/residential/{county}/property-for-sale?sort=price-asc&page={pg}"
                 try:
                     page.goto(url, wait_until="domcontentloaded", timeout=30000)
                     page.wait_for_timeout(3500)
@@ -92,7 +98,7 @@ def scrape_and_evaluate():
 
                     for a in soup.find_all("a", href=re.compile(r"/residential/brochure/")):
                         href = a.get("href", "")
-                        full_url = href if href.startswith("http") else f"https://myhome.ie{href}"
+                        full_url = href if href.startswith("http") else f"{HOST}{href}"
                         if full_url in seen_urls:
                             continue
                         seen_urls.add(full_url)
@@ -135,7 +141,8 @@ def scrape_and_evaluate():
                     print(f"  - Skip (no geocode): {item['title']}")
                     continue
 
-                station, walk_m, train_m, term, col = nearest_station(coords[0], coords[1])
+                lat, lon = coords
+                station, walk_m, train_m, term, col = nearest_station(lat, lon)
                 if walk_m > MAX_WALK_MINS or train_m > MAX_TRAIN_MINS:
                     print(f"  - Skip ({walk_m}m to {station}): {item['title']}")
                     continue
@@ -146,7 +153,8 @@ def scrape_and_evaluate():
 
                 if EXCLUDED_RE.search(btxt[:600]):
                     continue
-                ber = item["ber"] or (re.search(r"ber\s*(?:rating)?\s*[:\-]?\s*(a[1-3]|b[1-3])", btxt).group(1).upper() if re.search(r"ber\s*(?:rating)?\s*[:\-]?\s*(a[1-3]|b[1-3])", btxt) else "")
+                bm_ber = re.search(r"ber\s*(?:rating)?\s*[:\-]?\s*(a[1-3]|b[1-3])", btxt)
+                ber = item["ber"] or (bm_ber.group(1).upper() if bm_ber else "")
                 if ber not in ALLOWED_BER:
                     print(f"  - Skip (BER '{ber}'): {item['title']}")
                     continue
@@ -166,7 +174,8 @@ def scrape_and_evaluate():
 def send_alert(m, drop=False):
     tag = "PRICE DROP" if drop else "NEW MATCH"
     uni = " | Local Uni" if m["local_college"] else ""
-    requests.post(f"https://ntfy.sh{NTFY_TOPIC}", data=f"{m['title']}\nWalk: {m['walk_mins']}m | Train: {m['train_mins']}m to {m['terminal']}{uni}\nScore: {m['value_score']}".encode(), headers={"Title": f"{tag}: EUR {m['price']:,} ({m['beds']}B {m['ber']}) - {m['station']}", "Priority": "high", "Tags": "house,train", "Click": m["url"]}, timeout=15)
+    ntfy_url = "https://" + f"ntfy.sh/{NTFY_TOPIC}"
+    requests.post(ntfy_url, data=f"{m['title']}\nWalk: {m['walk_mins']}m | Train: {m['train_mins']}m to {m['terminal']}{uni}\nScore: {m['value_score']}".encode(), headers={"Title": f"{tag}: EUR {m['price']:,} ({m['beds']}B {m['ber']}) - {m['station']}", "Priority": "high", "Tags": "house,train", "Click": m["url"]}, timeout=15)
 
 
 def main():
@@ -184,4 +193,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-    
+            
