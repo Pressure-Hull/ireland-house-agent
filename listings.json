@@ -1,1 +1,452 @@
-[]
+[
+  {
+    "id": "https://myhome.ie/residential/brochure/avila-avila-convent-garden-kinsale-cork/4948437",
+    "title": "\u20ac575,000 to \u20ac905,000 1 bed Apartment, Duplex, Penthouse Avila - Avila, Convent Garden, Kinsale, Cork",
+    "price": 575000,
+    "bedrooms": 1,
+    "ber": "",
+    "card_text": "\u20ac575,000 to \u20ac905,000 1 bed Apartment, Duplex, Penthouse Avila - Avila, Convent Garden, Kinsale, Cork",
+    "url": "https://myhome.ie/residential/brochure/avila-avila-convent-garden-kinsale-cork/4948437"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/1-the-view-robswall-malahide-county-dublin/5041534",
+    "title": "\u20ac1,075,000 4 beds End of Terrace House 1 The View, Robswall, Malahide,   County Dublin",
+    "price": 1075000,
+    "bedrooms": 4,
+    "ber": "",
+    "card_text": "\u20ac1,075,000 4 beds End of Terrace House 1 The View, Robswall, Malahide, County Dublin",
+    "url": "https://myhome.ie/residential/brochure/1-the-view-robswall-malahide-county-dublin/5041534"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/torcaill-wood-blessington-wicklow/4976411",
+    "title": "\u20ac575,000 4 beds Semi-Detached House Torcaill Wood, Blessington, Wicklow",
+    "price": 575000,
+    "bedrooms": 4,
+    "ber": "",
+    "card_text": "\u20ac575,000 4 beds Semi-Detached House Torcaill Wood, Blessington, Wicklow",
+    "url": "https://myhome.ie/residential/brochure/torcaill-wood-blessington-wicklow/4976411"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/ard-valley-cabinteely-dublin-18/4971552",
+    "title": "\u20ac540,000 to \u20ac1,200,000 2 beds Apartment, Detached House, Penthouse, Terraced House Ard Valley, Cabinteely, Dublin 18",
+    "price": 540000,
+    "bedrooms": 2,
+    "ber": "",
+    "card_text": "\u20ac540,000 to \u20ac1,200,000 2 beds Apartment, Detached House, Penthouse, Terraced House Ard Valley, Cabinteely, Dublin 18",
+    "url": "https://myhome.ie/residential/brochure/ard-valley-cabinteely-dublin-18/4971552"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/49-millbourne-drive-ashbourne-co-meath/5043274",
+    "title": "\u20ac450,000 4 beds Terraced House 49 Millbourne Drive, Ashbourne, Co. Meath",
+    "price": 450000,
+    "bedrooms": 4,
+    "ber": "",
+    "card_text": "\u20ac450,000 4 beds Terraced House 49 Millbourne Drive, Ashbourne, Co. Meath",
+    "url": "https://myhome.ie/residential/brochure/49-millbourne-drive-ashbourne-co-meath/5043274"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/19-commons-road-clondalkin-dublin-22/5043271",
+    "title": "\u20ac440,000 3 beds Terraced House 19 Commons Road , Clondalkin, Dublin 22",
+    "price": 440000,
+    "bedrooms": 3,
+    "ber": "",
+    "card_text": "\u20ac440,000 3 beds Terraced House 19 Commons Road , Clondalkin, Dublin 22",
+    "url": "https://myhome.ie/residential/brochure/19-commons-road-clondalkin-dublin-22/5043271"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/31-hazel-court-hazelwood-ennis-co-clare/5043267",
+    "title": "\u20ac350,000 4 beds Detached House 31 Hazel Court, Hazelwood, Ennis, Co. Clare",
+    "price": 350000,
+    "bedrooms": 4,
+    "ber": "",
+    "card_text": "\u20ac350,000 4 beds Detached House 31 Hazel Court, Hazelwood, Ennis, Co. Clare",
+    "url": "https://myhome.ie/residential/brochure/31-hazel-court-hazelwood-ennis-co-clare/5043267"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/clonlaheen-kilmaley-ennis-co-clare/5043264",
+    "title": "\u20ac425,000 4 beds Detached House Clonlaheen, Kilmaley, Ennis, Co.Clare",
+    "price": 425000,
+    "bedrooms": 4,
+    "ber": "",
+    "card_text": "\u20ac425,000 4 beds Detached House Clonlaheen, Kilmaley, Ennis, Co.Clare",
+    "url": "https://myhome.ie/residential/brochure/clonlaheen-kilmaley-ennis-co-clare/5043264"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/chalfonte-ennis-road-limerick-county-limerick/5043262",
+    "title": "\u20ac475,000 3 beds Semi-Detached House Chalfonte, Ennis Road, Limerick, County Limerick",
+    "price": 475000,
+    "bedrooms": 3,
+    "ber": "",
+    "card_text": "\u20ac475,000 3 beds Semi-Detached House Chalfonte, Ennis Road, Limerick, County Limerick",
+    "url": "https://myhome.ie/residential/brochure/chalfonte-ennis-road-limerick-county-limerick/5043262"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/218-woodfield-rathfarnham-dublin-16/5043259",
+    "title": "\u20ac475,000 2 beds House 218 Woodfield, Rathfarnham, Dublin 16",
+    "price": 475000,
+    "bedrooms": 2,
+    "ber": "",
+    "card_text": "\u20ac475,000 2 beds House 218 Woodfield, Rathfarnham, Dublin 16",
+    "url": "https://myhome.ie/residential/brochure/218-woodfield-rathfarnham-dublin-16/5043259"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/torcaill-wood-blessington-wicklow/4976411",
+    "title": "\u20ac575,000 4 beds Semi-Detached House Torcaill Wood, Blessington, Wicklow",
+    "price": 575000,
+    "bedrooms": 4,
+    "ber": "",
+    "card_text": "\u20ac575,000 4 beds Semi-Detached House Torcaill Wood, Blessington, Wicklow",
+    "url": "https://myhome.ie/residential/brochure/torcaill-wood-blessington-wicklow/4976411"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/ard-valley-cabinteely-dublin-18/4971552",
+    "title": "\u20ac540,000 to \u20ac1,200,000 2 beds Apartment, Detached House, Penthouse, Terraced House Ard Valley, Cabinteely, Dublin 18",
+    "price": 540000,
+    "bedrooms": 2,
+    "ber": "",
+    "card_text": "\u20ac540,000 to \u20ac1,200,000 2 beds Apartment, Detached House, Penthouse, Terraced House Ard Valley, Cabinteely, Dublin 18",
+    "url": "https://myhome.ie/residential/brochure/ard-valley-cabinteely-dublin-18/4971552"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/avila-avila-convent-garden-kinsale-cork/4948437",
+    "title": "\u20ac575,000 to \u20ac905,000 1 bed Apartment, Duplex, Penthouse Avila - Avila, Convent Garden, Kinsale, Cork",
+    "price": 575000,
+    "bedrooms": 1,
+    "ber": "",
+    "card_text": "\u20ac575,000 to \u20ac905,000 1 bed Apartment, Duplex, Penthouse Avila - Avila, Convent Garden, Kinsale, Cork",
+    "url": "https://myhome.ie/residential/brochure/avila-avila-convent-garden-kinsale-cork/4948437"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/1-the-view-robswall-malahide-county-dublin/5041534",
+    "title": "\u20ac1,075,000 4 beds End of Terrace House 1 The View, Robswall, Malahide,   County Dublin",
+    "price": 1075000,
+    "bedrooms": 4,
+    "ber": "",
+    "card_text": "\u20ac1,075,000 4 beds End of Terrace House 1 The View, Robswall, Malahide, County Dublin",
+    "url": "https://myhome.ie/residential/brochure/1-the-view-robswall-malahide-county-dublin/5041534"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/49-millbourne-drive-ashbourne-co-meath/5043274",
+    "title": "\u20ac450,000 4 beds Terraced House 49 Millbourne Drive, Ashbourne, Co. Meath",
+    "price": 450000,
+    "bedrooms": 4,
+    "ber": "",
+    "card_text": "\u20ac450,000 4 beds Terraced House 49 Millbourne Drive, Ashbourne, Co. Meath",
+    "url": "https://myhome.ie/residential/brochure/49-millbourne-drive-ashbourne-co-meath/5043274"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/19-commons-road-clondalkin-dublin-22/5043271",
+    "title": "\u20ac440,000 3 beds Terraced House 19 Commons Road , Clondalkin, Dublin 22",
+    "price": 440000,
+    "bedrooms": 3,
+    "ber": "",
+    "card_text": "\u20ac440,000 3 beds Terraced House 19 Commons Road , Clondalkin, Dublin 22",
+    "url": "https://myhome.ie/residential/brochure/19-commons-road-clondalkin-dublin-22/5043271"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/31-hazel-court-hazelwood-ennis-co-clare/5043267",
+    "title": "\u20ac350,000 4 beds Detached House 31 Hazel Court, Hazelwood, Ennis, Co. Clare",
+    "price": 350000,
+    "bedrooms": 4,
+    "ber": "",
+    "card_text": "\u20ac350,000 4 beds Detached House 31 Hazel Court, Hazelwood, Ennis, Co. Clare",
+    "url": "https://myhome.ie/residential/brochure/31-hazel-court-hazelwood-ennis-co-clare/5043267"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/clonlaheen-kilmaley-ennis-co-clare/5043264",
+    "title": "\u20ac425,000 4 beds Detached House Clonlaheen, Kilmaley, Ennis, Co.Clare",
+    "price": 425000,
+    "bedrooms": 4,
+    "ber": "",
+    "card_text": "\u20ac425,000 4 beds Detached House Clonlaheen, Kilmaley, Ennis, Co.Clare",
+    "url": "https://myhome.ie/residential/brochure/clonlaheen-kilmaley-ennis-co-clare/5043264"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/chalfonte-ennis-road-limerick-county-limerick/5043262",
+    "title": "\u20ac475,000 3 beds Semi-Detached House Chalfonte, Ennis Road, Limerick, County Limerick",
+    "price": 475000,
+    "bedrooms": 3,
+    "ber": "",
+    "card_text": "\u20ac475,000 3 beds Semi-Detached House Chalfonte, Ennis Road, Limerick, County Limerick",
+    "url": "https://myhome.ie/residential/brochure/chalfonte-ennis-road-limerick-county-limerick/5043262"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/218-woodfield-rathfarnham-dublin-16/5043259",
+    "title": "\u20ac475,000 2 beds House 218 Woodfield, Rathfarnham, Dublin 16",
+    "price": 475000,
+    "bedrooms": 2,
+    "ber": "",
+    "card_text": "\u20ac475,000 2 beds House 218 Woodfield, Rathfarnham, Dublin 16",
+    "url": "https://myhome.ie/residential/brochure/218-woodfield-rathfarnham-dublin-16/5043259"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/1-the-view-robswall-malahide-county-dublin/5041534",
+    "title": "\u20ac1,075,000 4 beds End of Terrace House 1 The View, Robswall, Malahide,   County Dublin",
+    "price": 1075000,
+    "bedrooms": 4,
+    "ber": "",
+    "card_text": "\u20ac1,075,000 4 beds End of Terrace House 1 The View, Robswall, Malahide, County Dublin",
+    "url": "https://myhome.ie/residential/brochure/1-the-view-robswall-malahide-county-dublin/5041534"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/avila-avila-convent-garden-kinsale-cork/4948437",
+    "title": "\u20ac575,000 to \u20ac905,000 1 bed Apartment, Duplex, Penthouse Avila - Avila, Convent Garden, Kinsale, Cork",
+    "price": 575000,
+    "bedrooms": 1,
+    "ber": "",
+    "card_text": "\u20ac575,000 to \u20ac905,000 1 bed Apartment, Duplex, Penthouse Avila - Avila, Convent Garden, Kinsale, Cork",
+    "url": "https://myhome.ie/residential/brochure/avila-avila-convent-garden-kinsale-cork/4948437"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/torcaill-wood-blessington-wicklow/4976411",
+    "title": "\u20ac575,000 4 beds Semi-Detached House Torcaill Wood, Blessington, Wicklow",
+    "price": 575000,
+    "bedrooms": 4,
+    "ber": "",
+    "card_text": "\u20ac575,000 4 beds Semi-Detached House Torcaill Wood, Blessington, Wicklow",
+    "url": "https://myhome.ie/residential/brochure/torcaill-wood-blessington-wicklow/4976411"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/ard-valley-cabinteely-dublin-18/4971552",
+    "title": "\u20ac540,000 to \u20ac1,200,000 2 beds Apartment, Detached House, Penthouse, Terraced House Ard Valley, Cabinteely, Dublin 18",
+    "price": 540000,
+    "bedrooms": 2,
+    "ber": "",
+    "card_text": "\u20ac540,000 to \u20ac1,200,000 2 beds Apartment, Detached House, Penthouse, Terraced House Ard Valley, Cabinteely, Dublin 18",
+    "url": "https://myhome.ie/residential/brochure/ard-valley-cabinteely-dublin-18/4971552"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/49-millbourne-drive-ashbourne-co-meath/5043274",
+    "title": "\u20ac450,000 4 beds Terraced House 49 Millbourne Drive, Ashbourne, Co. Meath",
+    "price": 450000,
+    "bedrooms": 4,
+    "ber": "",
+    "card_text": "\u20ac450,000 4 beds Terraced House 49 Millbourne Drive, Ashbourne, Co. Meath",
+    "url": "https://myhome.ie/residential/brochure/49-millbourne-drive-ashbourne-co-meath/5043274"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/19-commons-road-clondalkin-dublin-22/5043271",
+    "title": "\u20ac440,000 3 beds Terraced House 19 Commons Road , Clondalkin, Dublin 22",
+    "price": 440000,
+    "bedrooms": 3,
+    "ber": "",
+    "card_text": "\u20ac440,000 3 beds Terraced House 19 Commons Road , Clondalkin, Dublin 22",
+    "url": "https://myhome.ie/residential/brochure/19-commons-road-clondalkin-dublin-22/5043271"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/31-hazel-court-hazelwood-ennis-co-clare/5043267",
+    "title": "\u20ac350,000 4 beds Detached House 31 Hazel Court, Hazelwood, Ennis, Co. Clare",
+    "price": 350000,
+    "bedrooms": 4,
+    "ber": "",
+    "card_text": "\u20ac350,000 4 beds Detached House 31 Hazel Court, Hazelwood, Ennis, Co. Clare",
+    "url": "https://myhome.ie/residential/brochure/31-hazel-court-hazelwood-ennis-co-clare/5043267"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/clonlaheen-kilmaley-ennis-co-clare/5043264",
+    "title": "\u20ac425,000 4 beds Detached House Clonlaheen, Kilmaley, Ennis, Co.Clare",
+    "price": 425000,
+    "bedrooms": 4,
+    "ber": "",
+    "card_text": "\u20ac425,000 4 beds Detached House Clonlaheen, Kilmaley, Ennis, Co.Clare",
+    "url": "https://myhome.ie/residential/brochure/clonlaheen-kilmaley-ennis-co-clare/5043264"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/chalfonte-ennis-road-limerick-county-limerick/5043262",
+    "title": "\u20ac475,000 3 beds Semi-Detached House Chalfonte, Ennis Road, Limerick, County Limerick",
+    "price": 475000,
+    "bedrooms": 3,
+    "ber": "",
+    "card_text": "\u20ac475,000 3 beds Semi-Detached House Chalfonte, Ennis Road, Limerick, County Limerick",
+    "url": "https://myhome.ie/residential/brochure/chalfonte-ennis-road-limerick-county-limerick/5043262"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/218-woodfield-rathfarnham-dublin-16/5043259",
+    "title": "\u20ac475,000 2 beds House 218 Woodfield, Rathfarnham, Dublin 16",
+    "price": 475000,
+    "bedrooms": 2,
+    "ber": "",
+    "card_text": "\u20ac475,000 2 beds House 218 Woodfield, Rathfarnham, Dublin 16",
+    "url": "https://myhome.ie/residential/brochure/218-woodfield-rathfarnham-dublin-16/5043259"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/torcaill-wood-blessington-wicklow/4976411",
+    "title": "\u20ac575,000 4 beds Semi-Detached House Torcaill Wood, Blessington, Wicklow",
+    "price": 575000,
+    "bedrooms": 4,
+    "ber": "",
+    "card_text": "\u20ac575,000 4 beds Semi-Detached House Torcaill Wood, Blessington, Wicklow",
+    "url": "https://myhome.ie/residential/brochure/torcaill-wood-blessington-wicklow/4976411"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/avila-avila-convent-garden-kinsale-cork/4948437",
+    "title": "\u20ac575,000 to \u20ac905,000 1 bed Apartment, Duplex, Penthouse Avila - Avila, Convent Garden, Kinsale, Cork",
+    "price": 575000,
+    "bedrooms": 1,
+    "ber": "",
+    "card_text": "\u20ac575,000 to \u20ac905,000 1 bed Apartment, Duplex, Penthouse Avila - Avila, Convent Garden, Kinsale, Cork",
+    "url": "https://myhome.ie/residential/brochure/avila-avila-convent-garden-kinsale-cork/4948437"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/ard-valley-cabinteely-dublin-18/4971552",
+    "title": "\u20ac540,000 to \u20ac1,200,000 2 beds Apartment, Detached House, Penthouse, Terraced House Ard Valley, Cabinteely, Dublin 18",
+    "price": 540000,
+    "bedrooms": 2,
+    "ber": "",
+    "card_text": "\u20ac540,000 to \u20ac1,200,000 2 beds Apartment, Detached House, Penthouse, Terraced House Ard Valley, Cabinteely, Dublin 18",
+    "url": "https://myhome.ie/residential/brochure/ard-valley-cabinteely-dublin-18/4971552"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/1-the-view-robswall-malahide-county-dublin/5041534",
+    "title": "\u20ac1,075,000 4 beds End of Terrace House 1 The View, Robswall, Malahide,   County Dublin",
+    "price": 1075000,
+    "bedrooms": 4,
+    "ber": "",
+    "card_text": "\u20ac1,075,000 4 beds End of Terrace House 1 The View, Robswall, Malahide, County Dublin",
+    "url": "https://myhome.ie/residential/brochure/1-the-view-robswall-malahide-county-dublin/5041534"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/49-millbourne-drive-ashbourne-co-meath/5043274",
+    "title": "\u20ac450,000 4 beds Terraced House 49 Millbourne Drive, Ashbourne, Co. Meath",
+    "price": 450000,
+    "bedrooms": 4,
+    "ber": "",
+    "card_text": "\u20ac450,000 4 beds Terraced House 49 Millbourne Drive, Ashbourne, Co. Meath",
+    "url": "https://myhome.ie/residential/brochure/49-millbourne-drive-ashbourne-co-meath/5043274"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/19-commons-road-clondalkin-dublin-22/5043271",
+    "title": "\u20ac440,000 3 beds Terraced House 19 Commons Road , Clondalkin, Dublin 22",
+    "price": 440000,
+    "bedrooms": 3,
+    "ber": "",
+    "card_text": "\u20ac440,000 3 beds Terraced House 19 Commons Road , Clondalkin, Dublin 22",
+    "url": "https://myhome.ie/residential/brochure/19-commons-road-clondalkin-dublin-22/5043271"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/31-hazel-court-hazelwood-ennis-co-clare/5043267",
+    "title": "\u20ac350,000 4 beds Detached House 31 Hazel Court, Hazelwood, Ennis, Co. Clare",
+    "price": 350000,
+    "bedrooms": 4,
+    "ber": "",
+    "card_text": "\u20ac350,000 4 beds Detached House 31 Hazel Court, Hazelwood, Ennis, Co. Clare",
+    "url": "https://myhome.ie/residential/brochure/31-hazel-court-hazelwood-ennis-co-clare/5043267"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/clonlaheen-kilmaley-ennis-co-clare/5043264",
+    "title": "\u20ac425,000 4 beds Detached House Clonlaheen, Kilmaley, Ennis, Co.Clare",
+    "price": 425000,
+    "bedrooms": 4,
+    "ber": "",
+    "card_text": "\u20ac425,000 4 beds Detached House Clonlaheen, Kilmaley, Ennis, Co.Clare",
+    "url": "https://myhome.ie/residential/brochure/clonlaheen-kilmaley-ennis-co-clare/5043264"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/chalfonte-ennis-road-limerick-county-limerick/5043262",
+    "title": "\u20ac475,000 3 beds Semi-Detached House Chalfonte, Ennis Road, Limerick, County Limerick",
+    "price": 475000,
+    "bedrooms": 3,
+    "ber": "",
+    "card_text": "\u20ac475,000 3 beds Semi-Detached House Chalfonte, Ennis Road, Limerick, County Limerick",
+    "url": "https://myhome.ie/residential/brochure/chalfonte-ennis-road-limerick-county-limerick/5043262"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/218-woodfield-rathfarnham-dublin-16/5043259",
+    "title": "\u20ac475,000 2 beds House 218 Woodfield, Rathfarnham, Dublin 16",
+    "price": 475000,
+    "bedrooms": 2,
+    "ber": "",
+    "card_text": "\u20ac475,000 2 beds House 218 Woodfield, Rathfarnham, Dublin 16",
+    "url": "https://myhome.ie/residential/brochure/218-woodfield-rathfarnham-dublin-16/5043259"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/ard-valley-cabinteely-dublin-18/4971552",
+    "title": "\u20ac540,000 to \u20ac1,200,000 2 beds Apartment, Detached House, Penthouse, Terraced House Ard Valley, Cabinteely, Dublin 18",
+    "price": 540000,
+    "bedrooms": 2,
+    "ber": "",
+    "card_text": "\u20ac540,000 to \u20ac1,200,000 2 beds Apartment, Detached House, Penthouse, Terraced House Ard Valley, Cabinteely, Dublin 18",
+    "url": "https://myhome.ie/residential/brochure/ard-valley-cabinteely-dublin-18/4971552"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/torcaill-wood-blessington-wicklow/4976411",
+    "title": "\u20ac575,000 4 beds Semi-Detached House Torcaill Wood, Blessington, Wicklow",
+    "price": 575000,
+    "bedrooms": 4,
+    "ber": "",
+    "card_text": "\u20ac575,000 4 beds Semi-Detached House Torcaill Wood, Blessington, Wicklow",
+    "url": "https://myhome.ie/residential/brochure/torcaill-wood-blessington-wicklow/4976411"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/1-the-view-robswall-malahide-county-dublin/5041534",
+    "title": "\u20ac1,075,000 4 beds End of Terrace House 1 The View, Robswall, Malahide,   County Dublin",
+    "price": 1075000,
+    "bedrooms": 4,
+    "ber": "",
+    "card_text": "\u20ac1,075,000 4 beds End of Terrace House 1 The View, Robswall, Malahide, County Dublin",
+    "url": "https://myhome.ie/residential/brochure/1-the-view-robswall-malahide-county-dublin/5041534"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/avila-avila-convent-garden-kinsale-cork/4948437",
+    "title": "\u20ac575,000 to \u20ac905,000 1 bed Apartment, Duplex, Penthouse Avila - Avila, Convent Garden, Kinsale, Cork",
+    "price": 575000,
+    "bedrooms": 1,
+    "ber": "",
+    "card_text": "\u20ac575,000 to \u20ac905,000 1 bed Apartment, Duplex, Penthouse Avila - Avila, Convent Garden, Kinsale, Cork",
+    "url": "https://myhome.ie/residential/brochure/avila-avila-convent-garden-kinsale-cork/4948437"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/49-millbourne-drive-ashbourne-co-meath/5043274",
+    "title": "\u20ac450,000 4 beds Terraced House 49 Millbourne Drive, Ashbourne, Co. Meath",
+    "price": 450000,
+    "bedrooms": 4,
+    "ber": "",
+    "card_text": "\u20ac450,000 4 beds Terraced House 49 Millbourne Drive, Ashbourne, Co. Meath",
+    "url": "https://myhome.ie/residential/brochure/49-millbourne-drive-ashbourne-co-meath/5043274"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/19-commons-road-clondalkin-dublin-22/5043271",
+    "title": "\u20ac440,000 3 beds Terraced House 19 Commons Road , Clondalkin, Dublin 22",
+    "price": 440000,
+    "bedrooms": 3,
+    "ber": "",
+    "card_text": "\u20ac440,000 3 beds Terraced House 19 Commons Road , Clondalkin, Dublin 22",
+    "url": "https://myhome.ie/residential/brochure/19-commons-road-clondalkin-dublin-22/5043271"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/31-hazel-court-hazelwood-ennis-co-clare/5043267",
+    "title": "\u20ac350,000 4 beds Detached House 31 Hazel Court, Hazelwood, Ennis, Co. Clare",
+    "price": 350000,
+    "bedrooms": 4,
+    "ber": "",
+    "card_text": "\u20ac350,000 4 beds Detached House 31 Hazel Court, Hazelwood, Ennis, Co. Clare",
+    "url": "https://myhome.ie/residential/brochure/31-hazel-court-hazelwood-ennis-co-clare/5043267"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/clonlaheen-kilmaley-ennis-co-clare/5043264",
+    "title": "\u20ac425,000 4 beds Detached House Clonlaheen, Kilmaley, Ennis, Co.Clare",
+    "price": 425000,
+    "bedrooms": 4,
+    "ber": "",
+    "card_text": "\u20ac425,000 4 beds Detached House Clonlaheen, Kilmaley, Ennis, Co.Clare",
+    "url": "https://myhome.ie/residential/brochure/clonlaheen-kilmaley-ennis-co-clare/5043264"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/chalfonte-ennis-road-limerick-county-limerick/5043262",
+    "title": "\u20ac475,000 3 beds Semi-Detached House Chalfonte, Ennis Road, Limerick, County Limerick",
+    "price": 475000,
+    "bedrooms": 3,
+    "ber": "",
+    "card_text": "\u20ac475,000 3 beds Semi-Detached House Chalfonte, Ennis Road, Limerick, County Limerick",
+    "url": "https://myhome.ie/residential/brochure/chalfonte-ennis-road-limerick-county-limerick/5043262"
+  },
+  {
+    "id": "https://myhome.ie/residential/brochure/218-woodfield-rathfarnham-dublin-16/5043259",
+    "title": "\u20ac475,000 2 beds House 218 Woodfield, Rathfarnham, Dublin 16",
+    "price": 475000,
+    "bedrooms": 2,
+    "ber": "",
+    "card_text": "\u20ac475,000 2 beds House 218 Woodfield, Rathfarnham, Dublin 16",
+    "url": "https://myhome.ie/residential/brochure/218-woodfield-rathfarnham-dublin-16/5043259"
+  }
+]
