@@ -6,7 +6,7 @@ NTFY_TOPIC = "ireland-house-agent-9821"
 MAX_BUDGET = 300_000
 DAYS_IN_OFFICE_PER_WEEK = 2
 MAX_WALK_MINS = 22
-MAX_TRAIN_MINS = 105
+MAX_TRAIN_MINS = 105  # Change to 230 to include Mayo
 
 STATE_FILE, OUTPUT_FILE, GEO_CACHE_FILE = "seen_houses.json", "listings.json", "geo_cache.json"
 HOST = "https://" + "www.myhome.ie"
@@ -66,7 +66,7 @@ def geocode(address, town, cache):
     nom_url = "https://" + "nominatim.openstreetmap.org/search"
     for q in (f"{address}, Ireland", f"{address}, {town}, Ireland"):
         try:
-            r = requests.get(nom_url, params={"q": q, "format": "json", "limit": 1}, headers={"User-Agent": "IrelandHouseAgent/1.5"}, timeout=10).json()
+            r = requests.get(nom_url, params={"q": q, "format": "json", "limit": 1}, headers={"User-Agent": "IrelandHouseAgent/1.6"}, timeout=10).json()
             time.sleep(1.1)
             if r:
                 first = next(iter(r))
@@ -88,83 +88,94 @@ def scrape_and_evaluate():
         page = browser.new_context(user_agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36").new_page()
 
         for town, county in COUNTIES:
-            town_cards, seen_urls = [], set()
-            for pg in (1, 2):
-                url = f"{HOST}/residential/{county}/property-for-sale?sort=price-asc&page={pg}"
+            url = "/".join([HOST, "residential", county, "property-for-sale"])
+            try:
+                page.goto(url, wait_until="domcontentloaded", timeout=30000)
+                page.wait_for_timeout(4000)
+
+                # Click "Price Low to High" sort dropdown if present on page
                 try:
-                    page.goto(url, wait_until="domcontentloaded", timeout=30000)
-                    page.wait_for_timeout(3500)
-                    soup = BeautifulSoup(page.content(), "html.parser")
+                    sort_sel = page.locator("select").first
+                    if sort_sel.count() > 0:
+                        sort_sel.select_option(label=re.compile(r"Low.*High", re.I))
+                        page.wait_for_timeout(3000)
+                except Exception:
+                    pass
 
-                    for a in soup.find_all("a", href=re.compile(r"/residential/brochure/")):
-                        href = a.get("href", "")
-                        full_url = href if href.startswith("http") else f"{HOST}{href}"
-                        if full_url in seen_urls:
-                            continue
-                        seen_urls.add(full_url)
+                soup = BeautifulSoup(page.content(), "html.parser")
+                seen_urls, town_cards = set(), []
 
-                        card = a.find_parent(["div", "article", "li"]) or a
-                        txt = " ".join(card.get_text(" ", strip=True).split())
-                        pm, bm = re.search(r"€\s*([\d,]+)", txt), re.search(r"\b(\d+)\s*(?:bed|beds|bedroom)\b", txt, re.I)
-                        if not pm or not bm:
-                            continue
+                for a in soup.find_all("a", href=re.compile(r"/residential/brochure/")):
+                    href = a.get("href", "")
+                    full_url = href if href.startswith("http") else f"{HOST}{href}"
+                    if full_url in seen_urls:
+                        continue
+                    seen_urls.add(full_url)
 
-                        title = address_from_url(full_url) or txt[:90]
-                        ber_m = re.search(r"\b(A[1-3]|B[1-3]|C[1-3]|D[1-2]|[E-G])\b", txt)
-                        item = {
-                            "id": full_url,
-                            "town": town,
-                            "title": title,
-                            "price": int(pm.group(1).replace(",", "")),
-                            "bedrooms": int(bm.group(1)),
-                            "ber": ber_m.group(1).upper() if ber_m else "",
-                            "card_text": txt,
-                            "url": full_url,
-                        }
-                        town_cards.append(item)
-                        collected.append(item)
-                except Exception as exc:
-                    print(f"[{town} p{pg}] Error: {exc}")
+                    card = a.find_parent(["div", "article", "li"]) or a
+                    txt = " ".join(card.get_text(" ", strip=True).split())
+                    pm, bm = re.search(r"€\s*([\d,]+)", txt), re.search(r"\b(\d+)\s*(?:bed|beds|bedroom)\b", txt, re.I)
+                    if not pm or not bm:
+                        continue
 
-            print(f"[{town}] Rendered {len(town_cards)} cards")
+                    title = address_from_url(full_url) or txt[:90]
+                    ber_m = re.search(r"\b(A[1-3]|B[1-3]|C[1-3]|D[1-2]|[E-G])\b", txt)
+                    item = {
+                        "id": full_url,
+                        "town": town,
+                        "title": title,
+                        "price": int(pm.group(1).replace(",", "")),
+                        "bedrooms": int(bm.group(1)),
+                        "ber": ber_m.group(1).upper() if ber_m else "",
+                        "card_text": txt,
+                        "url": full_url,
+                    }
+                    town_cards.append(item)
+                    collected.append(item)
 
-            for item in town_cards:
-                if item["price"] > MAX_BUDGET or item["bedrooms"] not in (2, 3):
-                    continue
-                if EXCLUDED_RE.search(item["title"]):
-                    continue
-                if item["ber"] and item["ber"] not in ALLOWED_BER:
-                    continue
+                print(f"[{town}] Rendered {len(town_cards)} cards (URL: {url})")
 
-                coords = geocode(item["title"], town, geo_cache)
-                if not coords:
-                    print(f"  - Skip (no geocode): {item['title']}")
-                    continue
+                for item in town_cards:
+                    if item["price"] > MAX_BUDGET or item["bedrooms"] not in (2, 3):
+                        print(f"  - Skip ({item['price']}/{item['bedrooms']}B): {item['title']}")
+                        continue
+                    if EXCLUDED_RE.search(item["title"]):
+                        continue
+                    if item["ber"] and item["ber"] not in ALLOWED_BER:
+                        print(f"  - Skip (BER {item['ber']}): {item['title']}")
+                        continue
 
-                lat, lon = coords
-                station, walk_m, train_m, term, col = nearest_station(lat, lon)
-                if walk_m > MAX_WALK_MINS or train_m > MAX_TRAIN_MINS:
-                    print(f"  - Skip ({walk_m}m to {station}): {item['title']}")
-                    continue
+                    coords = geocode(item["title"], town, geo_cache)
+                    if not coords:
+                        print(f"  - Skip (no geocode): {item['title']}")
+                        continue
 
-                page.goto(item["url"], wait_until="domcontentloaded", timeout=25000)
-                page.wait_for_timeout(2500)
-                btxt = " ".join(BeautifulSoup(page.content(), "html.parser").get_text(" ", strip=True).split()).lower()
+                    lat, lon = coords
+                    station, walk_m, train_m, term, col = nearest_station(lat, lon)
+                    if walk_m > MAX_WALK_MINS or train_m > MAX_TRAIN_MINS:
+                        print(f"  - Skip ({walk_m}m to {station}): {item['title']}")
+                        continue
 
-                if EXCLUDED_RE.search(btxt[:600]):
-                    continue
-                bm_ber = re.search(r"ber\s*(?:rating)?\s*[:\-]?\s*(a[1-3]|b[1-3])", btxt)
-                ber = item["ber"] or (bm_ber.group(1).upper() if bm_ber else "")
-                if ber not in ALLOWED_BER:
-                    print(f"  - Skip (BER '{ber}'): {item['title']}")
-                    continue
-                if not any(kw in btxt for kw in GARDEN_KW):
-                    print(f"  - Skip (no garden): {item['title']}")
-                    continue
+                    page.goto(item["url"], wait_until="domcontentloaded", timeout=25000)
+                    page.wait_for_timeout(2500)
+                    btxt = " ".join(BeautifulSoup(page.content(), "html.parser").get_text(" ", strip=True).split()).lower()
 
-                score = round((item["price"] / item["bedrooms"]) * (1 + walk_m / 25.0) * (1 + (train_m / 60.0) * 0.12 * DAYS_IN_OFFICE_PER_WEEK) * (0.94 if ber.startswith("A") else 1.0) * (0.93 if item["bedrooms"] == 3 else 1.0) * (0.95 if col else 1.0))
-                print(f"  + MATCH: EUR {item['price']:,} | {item['bedrooms']}B {ber} | {walk_m}m to {station} | {item['title']}")
-                matches.append({"id": item["id"], "title": item["title"], "price": item["price"], "beds": item["bedrooms"], "ber": ber, "station": station, "terminal": term, "walk_mins": walk_m, "train_mins": train_m, "local_college": col, "value_score": score, "url": item["url"]})
+                    if EXCLUDED_RE.search(btxt[:600]):
+                        continue
+                    bm_ber = re.search(r"ber\s*(?:rating)?\s*[:\-]?\s*(a[1-3]|b[1-3])", btxt)
+                    ber = item["ber"] or (bm_ber.group(1).upper() if bm_ber else "")
+                    if ber not in ALLOWED_BER:
+                        print(f"  - Skip (BER '{ber}'): {item['title']}")
+                        continue
+                    if not any(kw in btxt for kw in GARDEN_KW):
+                        print(f"  - Skip (no garden): {item['title']}")
+                        continue
+
+                    score = round((item["price"] / item["bedrooms"]) * (1 + walk_m / 25.0) * (1 + (train_m / 60.0) * 0.12 * DAYS_IN_OFFICE_PER_WEEK) * (0.94 if ber.startswith("A") else 1.0) * (0.93 if item["bedrooms"] == 3 else 1.0) * (0.95 if col else 1.0))
+                    print(f"  + MATCH: EUR {item['price']:,} | {item['bedrooms']}B {ber} | {walk_m}m to {station} | {item['title']}")
+                    matches.append({"id": item["id"], "title": item["title"], "price": item["price"], "beds": item["bedrooms"], "ber": ber, "station": station, "terminal": term, "walk_mins": walk_m, "train_mins": train_m, "local_college": col, "value_score": score, "url": item["url"]})
+            except Exception as exc:
+                print(f"[{town}] Error: {exc}")
 
         browser.close()
     json.dump(geo_cache, open(GEO_CACHE_FILE, "w"), indent=2)
@@ -193,4 +204,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-            
+    
