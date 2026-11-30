@@ -1,21 +1,14 @@
-import json
-import math
-import os
-import re
-import time
-import requests
+import json, math, os, re, time, requests
 from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
 
 NTFY_TOPIC = "ireland-house-agent-9821"
 MAX_BUDGET = 300_000
 DAYS_IN_OFFICE_PER_WEEK = 2
-MAX_WALK_MINS = 20
-MAX_TRAIN_MINS = 105
+MAX_WALK_MINS = 22
+MAX_TRAIN_MINS = 105  # Change to 230 to include Mayo
 
-STATE_FILE = "seen_houses.json"
-OUTPUT_FILE = "listings.json"
-GEO_CACHE_FILE = "geo_cache.json"
+STATE_FILE, OUTPUT_FILE, GEO_CACHE_FILE = "seen_houses.json", "listings.json", "geo_cache.json"
 
 TRAIN_STATIONS = {
     "Athlone": (53.4272, -7.9372, 85, "Heuston", True),
@@ -40,72 +33,58 @@ SEARCH_TARGETS = [
 
 EXCLUDED_TYPES = ("apartment", "flat", "duplex", "studio", "site")
 ALLOWED_BER = {"A1", "A2", "A3", "B1", "B2", "B3"}
-GARDEN_KEYWORDS = ("rear garden", "back garden", "lawn", "south-facing garden", "west-facing garden", "enclosed garden")
+GARDEN_KW = ("rear garden", "back garden", "lawn", "south-facing garden", "west-facing garden", "east-facing garden", "enclosed garden", "private garden")
 
 
-def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+def haversine_km(lat1, lon1, lat2, lon2):
     r = 6371.0
     p1, p2 = math.radians(lat1), math.radians(lat2)
-    dlat = math.radians(lat2 - lat1)
-    dlon = math.radians(lon2 - lon1)
-    a = math.sin(dlat / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dlon / 2) ** 2
+    a = math.sin(math.radians(lat2 - lat1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(math.radians(lon2 - lon1) / 2) ** 2
     return 2 * r * math.atan2(math.sqrt(a), math.sqrt(1 - a))
 
 
-def nearest_station(lat: float, lon: float) -> tuple[str, int, int, str, bool]:
-    best_name, best_km, train_mins, terminal, local_college = min(
-        (
-            (name, haversine_km(lat, lon, s_lat, s_lon), t_mins, term, college)
-            for name, (s_lat, s_lon, t_mins, term, college) in TRAIN_STATIONS.items()
-        ),
-        key=lambda x: x,
+def nearest_station(lat, lon):
+    best = min(
+        ((n, haversine_km(lat, lon, slat, slon), tm, term, col) for n, (slat, slon, tm, term, col) in TRAIN_STATIONS.items()),
+        key=lambda x: x[1],
     )
-    walk_mins = round(((best_km * 1.25) / 5.0) * 60)
-    return best_name, walk_mins, train_mins, terminal, local_college
+    return best[0], round(((best[1] * 1.25) / 5.0) * 60), best[2], best[3], best[4]
 
 
-def geocode_address(address: str, cache: dict) -> tuple[float, float] | None:
-    if address in cache:
-        return tuple(cache[address]) if cache[address] else None
-    try:
-        resp = requests.get(
-            "https://openstreetmap.org",
-            params={"q": f"{address}, Ireland", "format": "json", "limit": 1},
-            headers={"User-Agent": "IrelandHouseAgent/1.0"},
-            timeout=10,
-        )
-        data = resp.json()
-        if data:
-            coords = (float(data[0]["lat"]), float(data[0]["lon"]))
-            cache[address] = list(coords)
+def geocode(address, town, cache):
+    clean = re.sub(r"^(?:for sale|sale agreed)\s*[:\-]?\s*", "", address, flags=re.I).strip()
+    key = f"{clean} | {town}"
+    if key in cache:
+        return tuple(cache[key]) if cache[key] else None
+    for q in (f"{clean}, Ireland", f"{clean}, {town}, Ireland"):
+        try:
+            r = requests.get("https://openstreetmap.org", params={"q": q, "format": "json", "limit": 1}, headers={"User-Agent": "IrelandHouseAgent/1.2"}, timeout=10).json()
             time.sleep(1.1)
-            return coords
-    except Exception:
-        pass
-    cache[address] = None
+            if r:
+                cache[key] = [float(r[0]["lat"]), float(r[0]["lon"])]
+                return tuple(cache[key])
+        except Exception:
+            pass
+    cache[key] = None
     return None
 
 
-def scrape_with_playwright() -> list[dict]:
-    collected = []
+def scrape_and_evaluate():
+    geo_cache = json.load(open(GEO_CACHE_FILE)) if os.path.exists(GEO_CACHE_FILE) else {}
+    collected, matches = [], []
+
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
-        context = browser.new_context(
-            user_agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
-        )
-        page = context.new_page()
+        page = browser.new_context(user_agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36").new_page()
 
         for town, url in SEARCH_TARGETS:
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=30000)
                 page.wait_for_timeout(4000)
                 soup = BeautifulSoup(page.content(), "html.parser")
+                seen_urls, town_cards = set(), []
 
-                links = soup.find_all("a", href=re.compile(r"/residential/brochure/"))
-                seen_urls = set()
-                town_count = 0
-
-                for a in links:
+                for a in soup.find_all("a", href=re.compile(r"/residential/brochure/")):
                     href = a.get("href", "")
                     full_url = href if href.startswith("http") else f"https://myhome.ie{href}"
                     if full_url in seen_urls:
@@ -113,152 +92,87 @@ def scrape_with_playwright() -> list[dict]:
                     seen_urls.add(full_url)
 
                     card = a.find_parent(["div", "article", "li"]) or a
-                    card_text = " ".join(card.get_text(" ", strip=True).split())
-                    if len(card_text) < 20:
+                    txt = " ".join(card.get_text(" ", strip=True).split())
+                    pm, bm = re.search(r"€\s*([\d,]+)", txt), re.search(r"\b(\d+)\s*(?:bed|beds|bedroom)\b", txt, re.I)
+                    if not pm or not bm:
                         continue
 
-                    price_m = re.search(r"€\s*([\d,]+)", card_text)
-                    beds_m = re.search(r"\b(\d+)\s*(?:bed|beds|bedroom)\b", card_text, re.I)
-                    ber_m = re.search(r"\b(A[1-3]|B[1-3]|C[1-3]|D[1-2]|[E-G])\b", card_text)
-                    title = a.get_text(" ", strip=True) or card_text[:90]
-
-                    if not price_m or not beds_m:
-                        continue
-
-                    price = int(price_m.group(1).replace(",", ""))
-                    beds = int(beds_m.group(1))
-                    ber = ber_m.group(1).upper() if ber_m else ""
-
-                    collected.append({
+                    ber_m = re.search(r"\b(A[1-3]|B[1-3]|C[1-3]|D[1-2]|[E-G])\b", txt)
+                    item = {
                         "id": full_url,
-                        "title": title,
-                        "price": price,
-                        "bedrooms": beds,
-                        "ber": ber,
-                        "card_text": card_text,
+                        "town": town,
+                        "title": a.get_text(" ", strip=True) or txt[:90],
+                        "price": int(pm.group(1).replace(",", "")),
+                        "bedrooms": int(bm.group(1)),
+                        "ber": ber_m.group(1).upper() if ber_m else "",
+                        "card_text": txt,
                         "url": full_url,
-                    })
-                    town_count += 1
+                    }
+                    town_cards.append(item)
+                    collected.append(item)
 
-                print(f"[{town}] Rendered {town_count} candidate cards")
+                print(f"[{town}] Rendered {len(town_cards)} cards")
+
+                for item in town_cards:
+                    if item["price"] > MAX_BUDGET or item["bedrooms"] not in (2, 3):
+                        continue
+                    if any(ex in item["card_text"].lower() for ex in EXCLUDED_TYPES):
+                        continue
+                    if item["ber"] and item["ber"] not in ALLOWED_BER:
+                        continue
+
+                    coords = geocode(item["title"], town, geo_cache)
+                    if not coords:
+                        print(f"  - Skip (no geocode): {item['title']}")
+                        continue
+
+                    station, walk_m, train_m, term, col = nearest_station(coords[0], coords[1])
+                    if walk_m > MAX_WALK_MINS or train_m > MAX_TRAIN_MINS:
+                        print(f"  - Skip ({walk_m}m walk to {station}): {item['title']}")
+                        continue
+
+                    page.goto(item["url"], wait_until="domcontentloaded", timeout=25000)
+                    page.wait_for_timeout(2500)
+                    btxt = " ".join(BeautifulSoup(page.content(), "html.parser").get_text(" ", strip=True).split()).lower()
+
+                    if any(ex in btxt for ex in ("apartment for sale", "duplex for sale", "flat for sale")):
+                        continue
+                    ber = item["ber"] or (re.search(r"ber\s*(?:rating)?\s*[:\-]?\s*(a[1-3]|b[1-3])", btxt).group(1).upper() if re.search(r"ber\s*(?:rating)?\s*[:\-]?\s*(a[1-3]|b[1-3])", btxt) else "")
+                    if ber not in ALLOWED_BER:
+                        print(f"  - Skip (BER '{ber}'): {item['title']}")
+                        continue
+                    if not any(kw in btxt for kw in GARDEN_KW):
+                        print(f"  - Skip (no garden text): {item['title']}")
+                        continue
+
+                    score = round((item["price"] / item["bedrooms"]) * (1 + walk_m / 25.0) * (1 + (train_m / 60.0) * 0.12 * DAYS_IN_OFFICE_PER_WEEK) * (0.94 if ber.startswith("A") else 1.0) * (0.93 if item["bedrooms"] == 3 else 1.0) * (0.95 if col else 1.0))
+                    print(f"  + MATCH: EUR {item['price']:,} | {item['bedrooms']}B {ber} | {walk_m}m to {station} | {item['title']}")
+                    matches.append({"id": item["id"], "title": item["title"], "price": item["price"], "beds": item["bedrooms"], "ber": ber, "station": station, "terminal": term, "walk_mins": walk_m, "train_mins": train_m, "local_college": col, "value_score": score, "url": item["url"]})
             except Exception as exc:
-                print(f"[{town}] Playwright error: {exc}")
+                print(f"[{town}] Error: {exc}")
 
         browser.close()
-    return collected
+    json.dump(geo_cache, open(GEO_CACHE_FILE, "w"), indent=2)
+    return collected, matches
 
 
-def enrich_and_evaluate(item: dict, geo_cache: dict) -> dict | None:
-    if item["price"] > MAX_BUDGET or item["bedrooms"] not in (2, 3):
-        return None
-
-    card_lower = item["card_text"].lower()
-    if any(ex in card_lower for ex in EXCLUDED_TYPES):
-        return None
-
-    if item["ber"] and item["ber"] not in ALLOWED_BER:
-        return None
-
-    coords = geocode_address(item["title"], geo_cache)
-    if not coords:
-        return None
-
-    station, walk_mins, train_mins, terminal, local_college = nearest_station(coords[0], coords[1])
-    if walk_mins > MAX_WALK_MINS or train_mins > MAX_TRAIN_MINS:
-        return None
-
-    try:
-        resp = requests.get(item["url"], headers={"User-Agent": "Mozilla/5.0"}, timeout=15)
-        page_text = resp.text.lower()
-        if any(ex in page_text for ex in ("apartment for sale", "duplex for sale", "flat for sale")):
-            return None
-
-        ber = item["ber"]
-        if not ber:
-            m = re.search(r"ber\s*[:\-]?\s*(a[1-3]|b[1-3])", page_text)
-            ber = m.group(1).upper() if m else ""
-        if ber not in ALLOWED_BER:
-            return None
-
-        if not any(kw in page_text for kw in GARDEN_KEYWORDS):
-            return None
-    except Exception:
-        return None
-
-    beds = item["bedrooms"]
-    price_per_bed = item["price"] / beds
-    ber_mult = 0.94 if ber.startswith("A") else 1.0
-    bed_mult = 0.93 if beds == 3 else 1.0
-    college_mult = 0.95 if local_college else 1.0
-    walk_pen = 1 + (walk_mins / 25.0)
-    commute_pen = 1 + ((train_mins / 60.0) * 0.12 * DAYS_IN_OFFICE_PER_WEEK)
-
-    value_score = round(price_per_bed * walk_pen * commute_pen * ber_mult * bed_mult * college_mult)
-    return {
-        "id": item["id"],
-        "title": item["title"],
-        "price": item["price"],
-        "beds": beds,
-        "ber": ber,
-        "station": station,
-        "terminal": terminal,
-        "walk_mins": walk_mins,
-        "train_mins": train_mins,
-        "local_college": local_college,
-        "value_score": value_score,
-        "url": item["url"],
-    }
+def send_alert(m, drop=False):
+    tag = "PRICE DROP" if drop else "NEW MATCH"
+    uni = " | Local Uni" if m["local_college"] else ""
+    requests.post(f"https://ntfy.sh{NTFY_TOPIC}", data=f"{m['title']}\nWalk: {m['walk_mins']}m | Train: {m['train_mins']}m to {m['terminal']}{uni}\nScore: {m['value_score']}".encode(), headers={"Title": f"{tag}: EUR {m['price']:,} ({m['beds']}B {m['ber']}) - {m['station']}", "Priority": "high", "Tags": "house,train", "Click": m["url"]}, timeout=15)
 
 
-def send_alert(match: dict, is_price_drop: bool = False) -> None:
-    prefix = "PRICE DROP" if is_price_drop else "NEW MATCH"
-    college_tag = " | Local Uni" if match["local_college"] else ""
-    title = f"{prefix}: EUR {match['price']:,} ({match['beds']}B {match['ber']}) - {match['station']}"
-    body = (
-        f"{match['title']}\n"
-        f"Walk: {match['walk_mins']}m | Train: {match['train_mins']}m to {match['terminal']}{college_tag}\n"
-        f"Value Score: {match['value_score']}"
-    )
-    requests.post(
-        f"https://ntfy.sh{NTFY_TOPIC}",
-        data=body.encode("utf-8"),
-        headers={"Title": title, "Priority": "high", "Tags": "house,train", "Click": match["url"]},
-        timeout=15,
-    )
-
-
-def main() -> None:
+def main():
     seen = json.load(open(STATE_FILE)) if os.path.exists(STATE_FILE) else {}
-    geo_cache = json.load(open(GEO_CACHE_FILE)) if os.path.exists(GEO_CACHE_FILE) else {}
-
-    raw_cards = scrape_with_playwright()
-    with open(OUTPUT_FILE, "w") as f:
-        json.dump(raw_cards, f, indent=2)
-
-    matches = []
-    for item in raw_cards:
-        m = enrich_and_evaluate(item, geo_cache)
-        if m:
-            matches.append(m)
-
-    matches.sort(key=lambda x: x["value_score"])
-
-    for m in matches:
-        lid = m["id"]
-        prev = seen.get(lid)
-        if prev is None:
-            send_alert(m, is_price_drop=False)
-            seen[lid] = m["price"]
-        elif m["price"] < prev:
-            send_alert(m, is_price_drop=True)
-            seen[lid] = m["price"]
-
-    with open(STATE_FILE, "w") as f:
-        json.dump(seen, f, indent=2)
-    with open(GEO_CACHE_FILE, "w") as f:
-        json.dump(geo_cache, f, indent=2)
-
-    print(f"Cloud run complete: {len(raw_cards)} rendered, {len(matches)} matched.")
+    raw, matches = scrape_and_evaluate()
+    json.dump(raw, open(OUTPUT_FILE, "w"), indent=2)
+    for m in sorted(matches, key=lambda x: x["value_score"]):
+        prev = seen.get(m["id"])
+        if prev is None or m["price"] < prev:
+            send_alert(m, drop=prev is not None)
+            seen[m["id"]] = m["price"]
+    json.dump(seen, open(STATE_FILE, "w"), indent=2)
+    print(f"Cloud run complete: {len(raw)} rendered, {len(matches)} matched.")
 
 
 if __name__ == "__main__":
