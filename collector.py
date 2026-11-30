@@ -5,16 +5,17 @@ import re
 import time
 import requests
 from bs4 import BeautifulSoup
+from playwright.sync_api import sync_playwright
 
-# ================= CONFIGURATION =================
 NTFY_TOPIC = "ireland-house-agent-9821"
 MAX_BUDGET = 300_000
 DAYS_IN_OFFICE_PER_WEEK = 2
 MAX_WALK_MINS = 20
-MAX_TRAIN_MINS = 105  # Change to 230 to include Mayo stations
+MAX_TRAIN_MINS = 105
 
 STATE_FILE = "seen_houses.json"
 OUTPUT_FILE = "listings.json"
+GEO_CACHE_FILE = "geo_cache.json"
 
 TRAIN_STATIONS = {
     "Athlone": (53.4272, -7.9372, 85, "Heuston", True),
@@ -37,15 +38,9 @@ SEARCH_TARGETS = [
     ("Longford", "https://myhome.ie"),
 ]
 
-ALLOWED_TYPES = {"house", "semi-detached", "detached", "terraced", "end of terrace", "bungalow", "townhouse"}
-EXCLUDED_TYPES = {"apartment", "flat", "duplex", "studio"}
+EXCLUDED_TYPES = ("apartment", "flat", "duplex", "studio", "site")
 ALLOWED_BER = {"A1", "A2", "A3", "B1", "B2", "B3"}
 GARDEN_KEYWORDS = ("rear garden", "back garden", "lawn", "south-facing garden", "west-facing garden", "enclosed garden")
-
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
-    "Accept-Language": "en-IE,en;q=0.9",
-}
 
 
 def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -69,80 +64,125 @@ def nearest_station(lat: float, lon: float) -> tuple[str, int, int, str, bool]:
     return best_name, walk_mins, train_mins, terminal, local_college
 
 
-def extract_json_ld_listings(html: str) -> list[dict]:
-    soup = BeautifulSoup(html, "html.parser")
-    results = []
-    for script in soup.find_all("script", type="application/ld+json"):
-        try:
-            data = json.loads(script.string or "")
-        except json.JSONDecodeError:
-            continue
-
-        items = data if isinstance(data, list) else [data]
-        for entry in items:
-            if entry.get("@type") == "ItemList":
-                for elem in entry.get("itemListElement", []):
-                    item = elem.get("item", elem)
-                    geo = item.get("geo", {})
-                    offers = item.get("offers", {})
-                    price_raw = str(offers.get("price", "")).replace(",", "")
-                    if not price_raw.isdigit() or not geo.get("latitude"):
-                        continue
-                    results.append({
-                        "id": item.get("url", ""),
-                        "title": item.get("name", ""),
-                        "property_type": item.get("@type", "House"),
-                        "ber": "",
-                        "price": int(price_raw),
-                        "bedrooms": int(item.get("numberOfRooms", 3)),
-                        "description": item.get("description", ""),
-                        "lat": float(geo["latitude"]),
-                        "lon": float(geo["longitude"]),
-                        "url": item.get("url", ""),
-                    })
-    return results
+def geocode_address(address: str, cache: dict) -> tuple[float, float] | None:
+    if address in cache:
+        return tuple(cache[address]) if cache[address] else None
+    try:
+        resp = requests.get(
+            "https://openstreetmap.org",
+            params={"q": f"{address}, Ireland", "format": "json", "limit": 1},
+            headers={"User-Agent": "IrelandHouseAgent/1.0"},
+            timeout=10,
+        )
+        data = resp.json()
+        if data:
+            coords = (float(data[0]["lat"]), float(data[0]["lon"]))
+            cache[address] = list(coords)
+            time.sleep(1.1)
+            return coords
+    except Exception:
+        pass
+    cache[address] = None
+    return None
 
 
-def fetch_all_sources() -> list[dict]:
+def scrape_with_playwright() -> list[dict]:
     collected = []
-    for town, url in SEARCH_TARGETS:
-        try:
-            resp = requests.get(url, headers=HEADERS, timeout=20)
-            if resp.status_code == 200:
-                parsed = extract_json_ld_listings(resp.text)
-                print(f"[{town}] Parsed {len(parsed)} candidate listings")
-                collected.extend(parsed)
-            else:
-                print(f"[{town}] HTTP {resp.status_code} (portal rate-limited or blocked)")
-        except Exception as exc:
-            print(f"[{town}] Fetch error: {exc}")
-        time.sleep(2)
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        context = browser.new_context(
+            user_agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+        )
+        page = context.new_page()
+
+        for town, url in SEARCH_TARGETS:
+            try:
+                page.goto(url, wait_until="domcontentloaded", timeout=30000)
+                page.wait_for_timeout(4000)
+                soup = BeautifulSoup(page.content(), "html.parser")
+
+                links = soup.find_all("a", href=re.compile(r"/residential/brochure/"))
+                seen_urls = set()
+                town_count = 0
+
+                for a in links:
+                    href = a.get("href", "")
+                    full_url = href if href.startswith("http") else f"https://myhome.ie{href}"
+                    if full_url in seen_urls:
+                        continue
+                    seen_urls.add(full_url)
+
+                    card = a.find_parent(["div", "article", "li"]) or a
+                    card_text = " ".join(card.get_text(" ", strip=True).split())
+                    if len(card_text) < 20:
+                        continue
+
+                    price_m = re.search(r"€\s*([\d,]+)", card_text)
+                    beds_m = re.search(r"\b(\d+)\s*(?:bed|beds|bedroom)\b", card_text, re.I)
+                    ber_m = re.search(r"\b(A[1-3]|B[1-3]|C[1-3]|D[1-2]|[E-G])\b", card_text)
+                    title = a.get_text(" ", strip=True) or card_text[:90]
+
+                    if not price_m or not beds_m:
+                        continue
+
+                    price = int(price_m.group(1).replace(",", ""))
+                    beds = int(beds_m.group(1))
+                    ber = ber_m.group(1).upper() if ber_m else ""
+
+                    collected.append({
+                        "id": full_url,
+                        "title": title,
+                        "price": price,
+                        "bedrooms": beds,
+                        "ber": ber,
+                        "card_text": card_text,
+                        "url": full_url,
+                    })
+                    town_count += 1
+
+                print(f"[{town}] Rendered {town_count} candidate cards")
+            except Exception as exc:
+                print(f"[{town}] Playwright error: {exc}")
+
+        browser.close()
     return collected
 
 
-def evaluate_listing(item: dict) -> dict | None:
-    if item.get("price", 999_999_999) > MAX_BUDGET:
-        return None
-    if item.get("bedrooms", 0) not in (2, 3):
+def enrich_and_evaluate(item: dict, geo_cache: dict) -> dict | None:
+    if item["price"] > MAX_BUDGET or item["bedrooms"] not in (2, 3):
         return None
 
-    text = f"{item.get('title', '')} {item.get('description', '')}".lower()
-    prop_type = item.get("property_type", "").strip().lower()
-    if prop_type in EXCLUDED_TYPES or any(ex in text for ex in EXCLUDED_TYPES):
+    card_lower = item["card_text"].lower()
+    if any(ex in card_lower for ex in EXCLUDED_TYPES):
         return None
 
-    ber = item.get("ber", "").strip().upper()
-    if not ber:
-        m = re.search(r"\b(A[1-3]|B[1-3])\b", text.upper())
-        ber = m.group(1) if m else ""
-    if ber not in ALLOWED_BER:
+    if item["ber"] and item["ber"] not in ALLOWED_BER:
         return None
 
-    if not (item.get("has_garden", False) or any(kw in text for kw in GARDEN_KEYWORDS)):
+    coords = geocode_address(item["title"], geo_cache)
+    if not coords:
         return None
 
-    station, walk_mins, train_mins, terminal, local_college = nearest_station(item["lat"], item["lon"])
+    station, walk_mins, train_mins, terminal, local_college = nearest_station(coords[0], coords[1])
     if walk_mins > MAX_WALK_MINS or train_mins > MAX_TRAIN_MINS:
+        return None
+
+    try:
+        resp = requests.get(item["url"], headers={"User-Agent": "Mozilla/5.0"}, timeout=15)
+        page_text = resp.text.lower()
+        if any(ex in page_text for ex in ("apartment for sale", "duplex for sale", "flat for sale")):
+            return None
+
+        ber = item["ber"]
+        if not ber:
+            m = re.search(r"ber\s*[:\-]?\s*(a[1-3]|b[1-3])", page_text)
+            ber = m.group(1).upper() if m else ""
+        if ber not in ALLOWED_BER:
+            return None
+
+        if not any(kw in page_text for kw in GARDEN_KEYWORDS):
+            return None
+    except Exception:
         return None
 
     beds = item["bedrooms"]
@@ -189,12 +229,18 @@ def send_alert(match: dict, is_price_drop: bool = False) -> None:
 
 def main() -> None:
     seen = json.load(open(STATE_FILE)) if os.path.exists(STATE_FILE) else {}
-    raw_listings = fetch_all_sources()
+    geo_cache = json.load(open(GEO_CACHE_FILE)) if os.path.exists(GEO_CACHE_FILE) else {}
 
+    raw_cards = scrape_with_playwright()
     with open(OUTPUT_FILE, "w") as f:
-        json.dump(raw_listings, f, indent=2)
+        json.dump(raw_cards, f, indent=2)
 
-    matches = [m for item in raw_listings if (m := evaluate_listing(item)) is not None]
+    matches = []
+    for item in raw_cards:
+        m = enrich_and_evaluate(item, geo_cache)
+        if m:
+            matches.append(m)
+
     matches.sort(key=lambda x: x["value_score"])
 
     for m in matches:
@@ -209,10 +255,12 @@ def main() -> None:
 
     with open(STATE_FILE, "w") as f:
         json.dump(seen, f, indent=2)
+    with open(GEO_CACHE_FILE, "w") as f:
+        json.dump(geo_cache, f, indent=2)
 
-    print(f"Cloud run complete: {len(raw_listings)} fetched, {len(matches)} matched.")
+    print(f"Cloud run complete: {len(raw_cards)} rendered, {len(matches)} matched.")
 
 
 if __name__ == "__main__":
     main()
-  
+    
