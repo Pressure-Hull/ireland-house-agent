@@ -6,7 +6,7 @@ NTFY_TOPIC = "ireland-house-agent-9821"
 MAX_BUDGET = 300_000
 DAYS_IN_OFFICE_PER_WEEK = 2
 MAX_WALK_MINS = 22
-MAX_TRAIN_MINS = 105  # Change to 230 to include Mayo
+MAX_TRAIN_MINS = 105
 
 STATE_FILE, OUTPUT_FILE, GEO_CACHE_FILE = "seen_houses.json", "listings.json", "geo_cache.json"
 HOST = "https://" + "www.myhome.ie"
@@ -66,7 +66,7 @@ def geocode(address, town, cache):
     nom_url = "https://" + "nominatim.openstreetmap.org/search"
     for q in (f"{address}, Ireland", f"{address}, {town}, Ireland"):
         try:
-            r = requests.get(nom_url, params={"q": q, "format": "json", "limit": 1}, headers={"User-Agent": "IrelandHouseAgent/1.6"}, timeout=10).json()
+            r = requests.get(nom_url, params={"q": q, "format": "json", "limit": 1}, headers={"User-Agent": "IrelandHouseAgent/1.7"}, timeout=10).json()
             time.sleep(1.1)
             if r:
                 first = next(iter(r))
@@ -88,12 +88,11 @@ def scrape_and_evaluate():
         page = browser.new_context(user_agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36").new_page()
 
         for town, county in COUNTIES:
-            url = "/".join([HOST, "residential", county, "property-for-sale"])
+            url = "/".join([HOST, "residential", county, "property-for-sale"]) + "?maxprice=300000&minbeds=2&maxbeds=3"
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=30000)
                 page.wait_for_timeout(4000)
 
-                # Click "Price Low to High" sort dropdown if present on page
                 try:
                     sort_sel = page.locator("select").first
                     if sort_sel.count() > 0:
@@ -133,7 +132,7 @@ def scrape_and_evaluate():
                     town_cards.append(item)
                     collected.append(item)
 
-                print(f"[{town}] Rendered {len(town_cards)} cards (URL: {url})")
+                print(f"[{town}] Rendered {len(town_cards)} cards")
 
                 for item in town_cards:
                     if item["price"] > MAX_BUDGET or item["bedrooms"] not in (2, 3):
@@ -204,4 +203,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-    
+                    
