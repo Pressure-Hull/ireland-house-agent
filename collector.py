@@ -7,7 +7,7 @@ STATE_FILE, OUTPUT_FILE = "seen_houses.json", "listings.json"
 SLASH = chr(47)
 HTTPS = "https:" + SLASH + SLASH
 NTFY_URL = HTTPS + SLASH.join(["ntfy.sh", NTFY_TOPIC])
-API_URL = HTTPS + SLASH.join(["api.myhome.ie", "search"])
+API_URL = HTTPS + SLASH.join(["api.myhome.ie", "v5", "search"])
 SITE_URL = HTTPS + "www.myhome.ie"
 
 STATIONS = {
@@ -44,7 +44,7 @@ def dist_km(lat1, lon1, lat2, lon2):
     return 12742.0 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
 
 def nearest_st(lat, lon):
-    n, km, tm, trm, col = min(((k, dist_km(lat, lon, v[0], v[1]), v[2], v[3], v[4]) for k, v in STATIONS.items()), key=lambda x: x[1])
+    n, km, tm, trm, col = min(((k, dist_km(lat, lon, v, v), v, v, v) for k, v in STATIONS.items()), key=lambda x: x)
     return n, round(((km * 1.25) / 5.0) * 60), tm, trm, col
 
 def run():
@@ -140,4 +140,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-    
+            
