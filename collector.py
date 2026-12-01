@@ -5,8 +5,9 @@ from playwright.sync_api import sync_playwright
 NTFY_TOPIC = "ireland-house-agent-9821"
 MAX_BUDGET, DAYS_IN_OFFICE, MAX_WALK, MAX_TRAIN = 300_000, 2, 22, 105
 STATE_FILE, OUTPUT_FILE, GEO_FILE = "seen_houses.json", "listings.json", "geo_cache.json"
-NTFY_URL = "/".join(["https:/", "ntfy.sh", NTFY_TOPIC])
-HOST = "/".join(["https:/", "www.myhome.ie"])
+HTTPS = "https:" + "//"
+NTFY_URL = HTTPS + "ntfy.sh/" + NTFY_TOPIC
+HOST = HTTPS + "www.myhome.ie"
 
 STATIONS = {
     "Athlone": (53.4272, -7.9372, 85, "Heuston", True),
@@ -39,20 +40,20 @@ def dist_km(lat1, lon1, lat2, lon2):
     return 12742.0 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
 
 def nearest_st(lat, lon):
-    n, km, tm, trm, col = min(((k, dist_km(lat, lon, v[0], v[1]), v[2], v[3], v[4]) for k, v in STATIONS.items()), key=lambda x: x[1])
+    n, km, tm, trm, col = min(((k, dist_km(lat, lon, v, v), v, v, v) for k, v in STATIONS.items()), key=lambda x: x)
     return n, round(((km * 1.25) / 5.0) * 60), tm, trm, col
 
 def geocode(addr, town, cache):
     key = f"{addr}|{town}"
     if key in cache:
         return tuple(cache[key]) if cache[key] else None
-    nom = "/".join(["https:/", "nominatim.openstreetmap.org", "search"])
+    nom = HTTPS + "nominatim.openstreetmap.org/search"
     for q in (f"{addr}, Ireland", f"{addr}, {town}, Ireland"):
         try:
-            r = requests.get(nom, params={"q": q, "format": "json", "limit": 1}, headers={"User-Agent": "HouseAgent/2.1"}, timeout=10).json()
+            r = requests.get(nom, params={"q": q, "format": "json", "limit": 1}, headers={"User-Agent": "HouseAgent/2.2"}, timeout=10).json()
             time.sleep(1.1)
             if r:
-                cache[key] = [float(r[0]["lat"]), float(r[0]["lon"])]
+                cache[key] = [float(r["lat"]), float(r["lon"])]
                 return tuple(cache[key])
         except Exception:
             pass
@@ -64,15 +65,15 @@ def run():
     raw, matches, under = [], [], []
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
-        page = browser.new_context(user_agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36").new_page()
+        page = browser.new_context(user_agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36").new_page()
         for town, county in COUNTIES:
-            url = "/".join([HOST, "residential", county, "property-for-sale"]) + "?maxprice=300000&minbeds=2&maxbeds=3"
+            url = f"{HOST}/residential/{county}/property-for-sale?maxprice=300000&minbeds=2&maxbeds=3"
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=30000)
-                page.wait_for_timeout(4000)
+                page.wait_for_timeout(4500)
                 soup = BeautifulSoup(page.content(), "html.parser")
                 seen_u, cards = set(), []
-                for a in soup.find_all("a", href=re.compile(r"/residential/brochure/")):
+                for a in soup.find_all("a", href=re.compile(r"brochure")):
                     href = a.get("href", "")
                     f_url = href if href.startswith("http") else f"{HOST}{href}"
                     if f_url in seen_u:
@@ -82,13 +83,13 @@ def run():
                     pm, bm = re.search(r"€\s*([\d,]+)", txt), re.search(r"\b(\d+)\s*(?:bed|beds|bedroom)\b", txt, re.I)
                     if not pm or not bm:
                         continue
-                    slug = re.search(r"/brochure/([^/]+)/", f_url)
+                    slug = re.search(r"brochure/([^/]+)/", f_url)
                     title = slug.group(1).replace("-", " ").title() if slug else txt[:80]
                     ber_m = re.search(r"\b(A[1-3]|B[1-3]|C[1-3]|D[1-2]|[E-G])\b", txt)
                     item = {"id": f_url, "town": town, "title": title, "price": int(pm.group(1).replace(",", "")), "beds": int(bm.group(1)), "ber": ber_m.group(1).upper() if ber_m else "", "url": f_url}
                     cards.append(item)
                     raw.append(item)
-                print(f"[{town}] Rendered {len(cards)} cards")
+                print(f"[{town}] Rendered {len(cards)} cards | Title: {page.title()[:50]}")
                 for it in cards:
                     if it["price"] > MAX_BUDGET or it["beds"] not in (2, 3) or EXCL_RE.search(it["title"]):
                         continue
@@ -98,7 +99,7 @@ def run():
                     coords = geocode(it["title"], town, geo)
                     if not coords:
                         continue
-                    st, wm, tm, trm, col = nearest_st(coords[0], coords[1])
+                    st, wm, tm, trm, col = nearest_st(coords, coords)
                     if wm > MAX_WALK or tm > MAX_TRAIN:
                         continue
                     page.goto(it["url"], wait_until="domcontentloaded", timeout=25000)
