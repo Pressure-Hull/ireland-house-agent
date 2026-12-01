@@ -5,6 +5,8 @@ from playwright.sync_api import sync_playwright
 NTFY_TOPIC = "ireland-house-agent-9821"
 MAX_BUDGET, DAYS_IN_OFFICE, MAX_WALK, MAX_TRAIN = 300_000, 2, 22, 105
 STATE_FILE, OUTPUT_FILE, GEO_FILE = "seen_houses.json", "listings.json", "geo_cache.json"
+NTFY_URL = "/".join(["https:/", "ntfy.sh", NTFY_TOPIC])
+HOST = "/".join(["https:/", "www.myhome.ie"])
 
 STATIONS = {
     "Athlone": (53.4272, -7.9372, 85, "Heuston", True),
@@ -19,12 +21,12 @@ STATIONS = {
     "Ballina": (54.1086, -9.1608, 220, "Heuston", False),
 }
 
-TARGETS = [
-    ("Athlone", "https://myhome.ie"),
-    ("Portlaoise", "https://myhome.ie"),
-    ("Dundalk", "https://myhome.ie"),
-    ("Tullamore", "https://myhome.ie"),
-    ("Longford", "https://myhome.ie"),
+COUNTIES = [
+    ("Athlone", "westmeath"),
+    ("Portlaoise", "laois"),
+    ("Dundalk", "louth"),
+    ("Tullamore", "offaly"),
+    ("Longford", "longford"),
 ]
 
 EXCL_RE = re.compile(r"\b(apartment|flat|duplex|studio)\b", re.I)
@@ -44,9 +46,10 @@ def geocode(addr, town, cache):
     key = f"{addr}|{town}"
     if key in cache:
         return tuple(cache[key]) if cache[key] else None
+    nom = "/".join(["https:/", "nominatim.openstreetmap.org", "search"])
     for q in (f"{addr}, Ireland", f"{addr}, {town}, Ireland"):
         try:
-            r = requests.get("https://openstreetmap.org", params={"q": q, "format": "json", "limit": 1}, headers={"User-Agent": "HouseAgent/2.0"}, timeout=10).json()
+            r = requests.get(nom, params={"q": q, "format": "json", "limit": 1}, headers={"User-Agent": "HouseAgent/2.1"}, timeout=10).json()
             time.sleep(1.1)
             if r:
                 cache[key] = [float(r[0]["lat"]), float(r[0]["lon"])]
@@ -62,7 +65,8 @@ def run():
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         page = browser.new_context(user_agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36").new_page()
-        for town, url in TARGETS:
+        for town, county in COUNTIES:
+            url = "/".join([HOST, "residential", county, "property-for-sale"]) + "?maxprice=300000&minbeds=2&maxbeds=3"
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=30000)
                 page.wait_for_timeout(4000)
@@ -70,7 +74,7 @@ def run():
                 seen_u, cards = set(), []
                 for a in soup.find_all("a", href=re.compile(r"/residential/brochure/")):
                     href = a.get("href", "")
-                    f_url = href if href.startswith("http") else f"https://myhome.ie{href}"
+                    f_url = href if href.startswith("http") else f"{HOST}{href}"
                     if f_url in seen_u:
                         continue
                     seen_u.add(f_url)
@@ -122,14 +126,14 @@ def main():
         prev = seen.get(m["id"])
         if prev is None or m["price"] < prev:
             tag = "PRICE DROP" if prev else "NEW MATCH"
-            requests.post(f"https://ntfy.sh{NTFY_TOPIC}", data=f"{m['title']}\nWalk: {m['walk']}m | Train: {m['train']}m to {m['terminal']}\nScore: {m['score']}".encode(), headers={"Title": f"{tag}: EUR {m['price']:,} ({m['beds']}B {m['ber']}) - {m['station']}", "Priority": "high", "Click": m["url"]}, timeout=15)
+            requests.post(NTFY_URL, data=f"{m['title']}\nWalk: {m['walk']}m | Train: {m['train']}m to {m['terminal']}\nScore: {m['score']}".encode(), headers={"Title": f"{tag}: EUR {m['price']:,} ({m['beds']}B {m['ber']}) - {m['station']}", "Priority": "high", "Click": m["url"]}, timeout=15)
             seen[m["id"]] = m["price"]
     json.dump(seen, open(STATE_FILE, "w"), indent=2)
     lines = [f"Scanned {len(raw)} | <=300k: {len(under)} | Strict A/B matches: {len(matches)}"]
     for u in sorted(under, key=lambda x: x["price"])[:3]:
         lines.append(f"- EUR {u['price']:,} ({u['beds']}B {u['ber'] or '?'}) {u['title']}")
-    requests.post(f"https://ntfy.sh{NTFY_TOPIC}", data="\n".join(lines).encode(), headers={"Title": f"House Report: {len(matches)} matches ({len(under)} <= 300k)"}, timeout=15)
-    print(lines[0])
+    requests.post(NTFY_URL, data="\n".join(lines).encode(), headers={"Title": f"House Report: {len(matches)} matches ({len(under)} <= 300k)"}, timeout=15)
+    print(lines)
 
 if __name__ == "__main__":
     main()
