@@ -52,7 +52,7 @@ def geocode(addr, town, cache):
     nom = HTTPS + "nominatim.openstreetmap.org/search"
     for q in (f"{addr}, Ireland", f"{addr}, {town}, Ireland"):
         try:
-            r = requests.get(nom, params={"q": q, "format": "json", "limit": 1}, headers={"User-Agent": "HouseAgent/2.3"}, timeout=10).json()
+            r = requests.get(nom, params={"q": q, "format": "json", "limit": 1}, headers={"User-Agent": "HouseAgent/2.4"}, timeout=10).json()
             time.sleep(1.1)
             if r:
                 cache[key] = [float(r["lat"]), float(r["lon"])]
@@ -71,41 +71,28 @@ def run():
         for town, county in COUNTIES:
             url = f"{HOST}/residential/{county}/property-for-sale?maxprice=300000&minbeds=2&maxbeds=3"
             try:
-                page.goto(url, wait_until="networkidle", timeout=35000)
-                for btn_txt in ("Accept All", "Agree", "Accept"):
-                    try:
-                        btn = page.get_by_role("button", name=re.compile(btn_txt, re.I)).first
-                        if btn.is_visible(timeout=1000):
-                            btn.click()
-                            page.wait_for_timeout(1500)
-                            break
-                    except Exception:
-                        pass
-                page.mouse.wheel(0, 1500)
-                page.wait_for_timeout(2000)
+                page.goto(url, wait_until="domcontentloaded", timeout=30000)
+                page.wait_for_timeout(4500)
                 soup = BeautifulSoup(page.content(), "html.parser")
                 seen_u, cards = set(), []
-                for a in soup.find_all("a", href=re.compile(r"/residential/.+/\d{5,}")):
+                for a in soup.find_all("a", href=re.compile(r"brochure")):
                     href = a.get("href", "")
                     f_url = href if href.startswith("http") else f"{HOST}{href}"
                     if f_url in seen_u:
                         continue
                     seen_u.add(f_url)
-                    box = a
-                    for _ in range(4):
-                        if box.parent and ("€" not in box.get_text()):
-                            box = box.parent
-                    txt = " ".join(box.get_text(" ", strip=True).split())
+                    txt = " ".join((a.find_parent(["div", "article", "li"]) or a).get_text(" ", strip=True).split())
                     pm, bm = re.search(r"€\s*([\d,]+)", txt), re.search(r"\b(\d+)\s*(?:bed|beds|bedroom)\b", txt, re.I)
                     if not pm or not bm:
                         continue
-                    slug = re.search(r"/([^/]+)/\d{5,}", f_url)
+                    slug = re.search(r"brochure/([^/]+)/", f_url)
                     title = slug.group(1).replace("-", " ").title() if slug else txt[:80]
                     ber_m = re.search(r"\b(A[1-3]|B[1-3]|C[1-3]|D[1-2]|[E-G])\b", txt)
                     item = {"id": f_url, "town": town, "title": title, "price": int(pm.group(1).replace(",", "")), "beds": int(bm.group(1)), "ber": ber_m.group(1).upper() if ber_m else "", "url": f_url}
                     cards.append(item)
                     raw.append(item)
-                print(f"[{town}] Rendered {len(cards)} cards (total links: {len(soup.find_all('a'))})")
+                sample_hrefs = [a.get("href", "") for a in soup.find_all("a", href=True) if "€" in a.get_text()][:2]
+                print(f"[{town}] Rendered {len(cards)} cards | Sample price hrefs: {sample_hrefs}")
                 for it in cards:
                     if it["price"] > MAX_BUDGET or it["beds"] not in (2, 3) or EXCL_RE.search(it["title"]):
                         continue
@@ -154,4 +141,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-    
+                    
