@@ -24,7 +24,6 @@ STATIONS = {
     "Ballina": (54.1086, -9.1608, 220, "Heuston", False),
 }
 
-# County IDs on MyHome.ie (Westmeath, Laois, Louth, Meath, Offaly, Longford)
 REGIONS = [
     ("Athlone", "westmeath", 4189),
     ("Portlaoise", "laois", 4173),
@@ -45,7 +44,7 @@ def dist_km(lat1, lon1, lat2, lon2):
     return 12742.0 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
 
 def nearest_st(lat, lon):
-    n, km, tm, trm, col = min(((k, dist_km(lat, lon, v, v), v, v, v) for k, v in STATIONS.items()), key=lambda x: x)
+    n, km, tm, trm, col = min(((k, dist_km(lat, lon, v[0], v[1]), v[2], v[3], v[4]) for k, v in STATIONS.items()), key=lambda x: x[1])
     return n, round(((km * 1.25) / 5.0) * 60), tm, trm, col
 
 def run():
@@ -62,9 +61,9 @@ def run():
             "SortBy": 2,
             "SortDirection": 1,
             "SearchRequest": {
-                "ChannelIds":,
-                "PropertyClassIds":,
-                "RegionIds": [region_id],
+                "ChannelIds": list((1,)),
+                "PropertyClassIds": list((1,)),
+                "RegionIds": list((region_id,)),
                 "MaxPrice": MAX_BUDGET,
                 "MinBeds": 2,
                 "MaxBeds": 3,
