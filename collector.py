@@ -42,7 +42,7 @@ def dist_km(lat1, lon1, lat2, lon2):
     return 12742.0 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
 
 def nearest_st(lat, lon):
-    n, km, tm, trm, col = min(((k, dist_km(lat, lon, v, v), v, v, v) for k, v in STATIONS.items()), key=lambda x: x)
+    n, km, tm, trm, col = min(((k, dist_km(lat, lon, v[0], v[1]), v[2], v[3], v[4]) for k, v in STATIONS.items()), key=lambda x: x)
     return n, round(((km * 1.25) / 5.0) * 60), tm, trm, col
 
 def geocode(addr, town, cache):
@@ -52,10 +52,10 @@ def geocode(addr, town, cache):
     nom = HTTPS + "nominatim.openstreetmap.org/search"
     for q in (f"{addr}, Ireland", f"{addr}, {town}, Ireland"):
         try:
-            r = requests.get(nom, params={"q": q, "format": "json", "limit": 1}, headers={"User-Agent": "HouseAgent/2.4"}, timeout=10).json()
+            r = requests.get(nom, params={"q": q, "format": "json", "limit": 1}, headers={"User-Agent": "HouseAgent/2.5"}, timeout=10).json()
             time.sleep(1.1)
             if r:
-                cache[key] = [float(r["lat"]), float(r["lon"])]
+                cache[key] = [float(r[0]["lat"]), float(r[0]["lon"])]
                 return tuple(cache[key])
         except Exception:
             pass
@@ -69,10 +69,12 @@ def run():
         browser = p.chromium.launch(headless=True)
         page = browser.new_context(user_agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36").new_page()
         for town, county in COUNTIES:
-            url = f"{HOST}/residential/{county}/property-for-sale?maxprice=300000&minbeds=2&maxbeds=3"
+            url = f"{HOST}/residential/{county}/property-for-sale?minprice=100000&maxprice=300000&minbeds=2&maxbeds=3"
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=30000)
-                page.wait_for_timeout(4500)
+                page.wait_for_timeout(5000)
+                page.mouse.wheel(0, 2000)
+                page.wait_for_timeout(2000)
                 soup = BeautifulSoup(page.content(), "html.parser")
                 seen_u, cards = set(), []
                 for a in soup.find_all("a", href=re.compile(r"brochure")):
@@ -91,8 +93,7 @@ def run():
                     item = {"id": f_url, "town": town, "title": title, "price": int(pm.group(1).replace(",", "")), "beds": int(bm.group(1)), "ber": ber_m.group(1).upper() if ber_m else "", "url": f_url}
                     cards.append(item)
                     raw.append(item)
-                sample_hrefs = [a.get("href", "") for a in soup.find_all("a", href=True) if "€" in a.get_text()][:2]
-                print(f"[{town}] Rendered {len(cards)} cards | Sample price hrefs: {sample_hrefs}")
+                print(f"[{town}] Rendered {len(cards)} cards")
                 for it in cards:
                     if it["price"] > MAX_BUDGET or it["beds"] not in (2, 3) or EXCL_RE.search(it["title"]):
                         continue
@@ -102,7 +103,7 @@ def run():
                     coords = geocode(it["title"], town, geo)
                     if not coords:
                         continue
-                    st, wm, tm, trm, col = nearest_st(coords, coords)
+                    st, wm, tm, trm, col = nearest_st(coords[0], coords[1])
                     if wm > MAX_WALK or tm > MAX_TRAIN:
                         continue
                     page.goto(it["url"], wait_until="domcontentloaded", timeout=25000)
@@ -141,4 +142,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-                    
+    
