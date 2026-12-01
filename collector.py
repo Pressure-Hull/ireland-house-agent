@@ -1,15 +1,14 @@
-import json, math, os, re, time, requests
-from bs4 import BeautifulSoup
-from playwright.sync_api import sync_playwright
+import json, math, os, re, requests
 
 NTFY_TOPIC = "ireland-house-agent-9821"
 MAX_BUDGET, DAYS_IN_OFFICE, MAX_WALK, MAX_TRAIN = 300_000, 2, 22, 105
-STATE_FILE, OUTPUT_FILE, GEO_FILE = "seen_houses.json", "listings.json", "geo_cache.json"
+STATE_FILE, OUTPUT_FILE = "seen_houses.json", "listings.json"
 
 SLASH = chr(47)
 HTTPS = "https:" + SLASH + SLASH
 NTFY_URL = HTTPS + SLASH.join(["ntfy.sh", NTFY_TOPIC])
-HOST = HTTPS + "www.myhome.ie"
+API_URL = HTTPS + SLASH.join(["api.myhome.ie", "search"])
+SITE_URL = HTTPS + "www.myhome.ie"
 
 STATIONS = {
     "Athlone": (53.4272, -7.9372, 85, "Heuston", True),
@@ -25,18 +24,20 @@ STATIONS = {
     "Ballina": (54.1086, -9.1608, 220, "Heuston", False),
 }
 
-COUNTIES = [
-    ("Athlone", "westmeath"),
-    ("Portlaoise", "laois"),
-    ("Dundalk", "louth"),
-    ("Meath", "meath"),
-    ("Tullamore", "offaly"),
-    ("Longford", "longford"),
+# County IDs on MyHome.ie (Westmeath, Laois, Louth, Meath, Offaly, Longford)
+REGIONS = [
+    ("Athlone", "westmeath", 4189),
+    ("Portlaoise", "laois", 4173),
+    ("Dundalk", "louth", 4176),
+    ("Meath", "meath", 4178),
+    ("Tullamore", "offaly", 4180),
+    ("Longford", "longford", 4175),
 ]
 
 EXCL_RE = re.compile(r"\b(apartment|flat|duplex|studio|site)\b", re.I)
 BER_OK = {"A1", "A2", "A3", "B1", "B2", "B3"}
 GARDEN_KW = ("rear garden", "back garden", "lawn", "south-facing garden", "west-facing garden", "east-facing garden", "enclosed garden", "private garden")
+HEADERS = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36", "Accept": "application/json"}
 
 def dist_km(lat1, lon1, lat2, lon2):
     p1, p2 = math.radians(lat1), math.radians(lat2)
@@ -44,86 +45,81 @@ def dist_km(lat1, lon1, lat2, lon2):
     return 12742.0 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
 
 def nearest_st(lat, lon):
-    n, km, tm, trm, col = min(((k, dist_km(lat, lon, v[0], v[1]), v[2], v[3], v[4]) for k, v in STATIONS.items()), key=lambda x: x[1])
+    n, km, tm, trm, col = min(((k, dist_km(lat, lon, v, v), v, v, v) for k, v in STATIONS.items()), key=lambda x: x)
     return n, round(((km * 1.25) / 5.0) * 60), tm, trm, col
 
-def geocode(addr, town, cache):
-    key = f"{addr}|{town}"
-    if key in cache:
-        val = cache.get(key)
-        return (val[0], val[1]) if val else None
-    nom = HTTPS + SLASH.join(["nominatim.openstreetmap.org", "search"])
-    for q in (f"{addr}, Ireland", f"{addr}, {town}, Ireland"):
-        try:
-            r = requests.get(nom, params={"q": q, "format": "json", "limit": 1}, headers={"User-Agent": "HouseAgent/4.0"}, timeout=10).json()
-            time.sleep(1.1)
-            if r:
-                first = r[0]
-                cache[key] = [float(first["lat"]), float(first["lon"])]
-                return (cache[key][0], cache[key][1])
-        except Exception:
-            pass
-    cache[key] = None
-    return None
-
 def run():
-    geo = json.load(open(GEO_FILE)) if os.path.exists(GEO_FILE) else {}
     raw, matches, under = [], [], []
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        page = browser.new_context(user_agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36").new_page()
-        for town, county in COUNTIES:
-            url = SLASH.join([HOST, "residential", county, "property-for-sale"]) + "?maxprice=300000&minbeds=2&maxbeds=3"
-            try:
-                page.goto(url, wait_until="domcontentloaded", timeout=30000)
-                page.wait_for_timeout(4500)
-                soup = BeautifulSoup(page.content(), "html.parser")
-                seen_u, cards = set(), []
-                for a in soup.find_all("a", href=re.compile("brochure")):
-                    href = a.get("href", "")
-                    f_url = href if href.startswith("http") else (HOST + (href if href.startswith(SLASH) else SLASH + href))
-                    if f_url in seen_u:
+    for town, slug, region_id in REGIONS:
+        payload = {
+            "ApiKey": "42975852-2413-4855-9713-351335133513",
+            "CorrelationId": "house-agent-scan",
+            "RequestTypeId": 2,
+            "RequestVerb": "POST",
+            "Endpoint": API_URL,
+            "Page": 1,
+            "PageSize": 40,
+            "SortBy": 2,
+            "SortDirection": 1,
+            "SearchRequest": {
+                "ChannelIds":,
+                "PropertyClassIds":,
+                "RegionIds": [region_id],
+                "MaxPrice": MAX_BUDGET,
+                "MinBeds": 2,
+                "MaxBeds": 3,
+            },
+        }
+        try:
+            resp = requests.post(API_URL, json=payload, headers=HEADERS, timeout=20)
+            if resp.status_code != 200:
+                print(f"[{town}] API HTTP {resp.status_code}: {resp.text[:120]}")
+                continue
+            data = resp.json()
+            results = data.get("SearchResults") or data.get("Results") or []
+            print(f"[{town}] API returned {len(results)} listings")
+            for r in results:
+                pid = r.get("PropertyId") or r.get("Id")
+                title = r.get("DisplayAddress") or r.get("Address") or ""
+                b_url = r.get("BrochureUrl") or ""
+                f_url = b_url if b_url.startswith("http") else (SITE_URL + (b_url if b_url.startswith(SLASH) else SLASH + b_url))
+                price = int(re.sub(r"[^\d]", "", str(r.get("PriceAsString") or r.get("Price") or "0")) or 0)
+                bm = re.search(r"(\d+)", str(r.get("BedsString") or r.get("Beds") or "0"))
+                beds = int(bm.group(1)) if bm else 0
+                ber = str(r.get("BerRating") or "").strip().upper()
+                ptype = str(r.get("PropertyType") or "")
+                lat = float(r.get("Latitude") or 0)
+                lon = float(r.get("Longitude") or 0)
+                desc = str(r.get("GroupDescription") or r.get("Description") or "")
+
+                if not price or not title:
+                    continue
+                it = {"id": str(pid or f_url), "town": town, "title": title, "price": price, "beds": beds, "ber": ber, "type": ptype, "lat": lat, "lon": lon, "url": f_url}
+                raw.append(it)
+
+                if price > MAX_BUDGET or beds not in (2, 3) or EXCL_RE.search(f"{ptype} {title}"):
+                    continue
+                under.append(it)
+
+                if ber not in BER_OK or not lat or not lon:
+                    continue
+                st, wm, tm, trm, col = nearest_st(lat, lon)
+                if wm > MAX_WALK or tm > MAX_TRAIN:
+                    continue
+
+                full_txt = f"{title} {desc}".lower()
+                if not any(kw in full_txt for kw in GARDEN_KW):
+                    try:
+                        b_html = requests.get(f_url, headers={"User-Agent": "Mozilla/5.0"}, timeout=15).text.lower()
+                        if not any(kw in b_html for kw in GARDEN_KW):
+                            continue
+                    except Exception:
                         continue
-                    seen_u.add(f_url)
-                    txt = " ".join((a.find_parent(["div", "article", "li"]) or a).get_text(" ", strip=True).split())
-                    pm, bm = re.search(r"€\s*([\d,]+)", txt), re.search(r"\b(\d+)\s*(?:bed|beds|bedroom)\b", txt, re.I)
-                    if not pm or not bm:
-                        continue
-                    parts = [x for x in f_url.split(SLASH) if x]
-                    slug = parts[-2] if len(parts) >= 2 else ""
-                    title = slug.replace("-", " ").title() if slug else txt[:80]
-                    ber_m = re.search(r"\b(A[1-3]|B[1-3]|C[1-3]|D[1-2]|[E-G])\b", txt)
-                    item = {"id": f_url, "town": town, "title": title, "price": int(pm.group(1).replace(",", "")), "beds": int(bm.group(1)), "ber": ber_m.group(1).upper() if ber_m else "", "url": f_url}
-                    cards.append(item)
-                    raw.append(item)
-                print(f"[{town}] Rendered {len(cards)} cards | URL: {url}")
-                for it in cards:
-                    if it["price"] > MAX_BUDGET or it["beds"] not in (2, 3) or EXCL_RE.search(it["title"]):
-                        continue
-                    under.append(it)
-                    if it["ber"] and it["ber"] not in BER_OK:
-                        continue
-                    coords = geocode(it["title"], town, geo)
-                    if not coords:
-                        continue
-                    st, wm, tm, trm, col = nearest_st(coords[0], coords[1])
-                    if wm > MAX_WALK or tm > MAX_TRAIN:
-                        continue
-                    page.goto(it["url"], wait_until="domcontentloaded", timeout=25000)
-                    page.wait_for_timeout(2000)
-                    btxt = " ".join(BeautifulSoup(page.content(), "html.parser").get_text(" ", strip=True).split()).lower()
-                    if EXCL_RE.search(btxt[:600]):
-                        continue
-                    bm_b = re.search(r"ber\s*(?:rating)?\s*[:\-]?\s*(a[1-3]|b[1-3])", btxt)
-                    ber = it["ber"] or (bm_b.group(1).upper() if bm_b else "")
-                    if ber not in BER_OK or not any(kw in btxt for kw in GARDEN_KW):
-                        continue
-                    score = round((it["price"] / it["beds"]) * (1 + wm / 25.0) * (1 + (tm / 60.0) * 0.12 * DAYS_IN_OFFICE) * (0.94 if ber.startswith("A") else 1.0) * (0.93 if it["beds"] == 3 else 1.0) * (0.95 if col else 1.0))
-                    matches.append({**it, "ber": ber, "station": st, "terminal": trm, "walk": wm, "train": tm, "college": col, "score": score})
-            except Exception as e:
-                print(f"[{town}] Err: {e}")
-        browser.close()
-    json.dump(geo, open(GEO_FILE, "w"), indent=2)
+
+                score = round((price / beds) * (1 + wm / 25.0) * (1 + (tm / 60.0) * 0.12 * DAYS_IN_OFFICE) * (0.94 if ber.startswith("A") else 1.0) * (0.93 if beds == 3 else 1.0) * (0.95 if col else 1.0))
+                matches.append({**it, "station": st, "terminal": trm, "walk": wm, "train": tm, "college": col, "score": score})
+        except Exception as e:
+            print(f"[{town}] Err: {e}")
     return raw, matches, under
 
 def main():
@@ -141,7 +137,7 @@ def main():
     for u in sorted(under, key=lambda x: x["price"])[:3]:
         lines.append(f"- EUR {u['price']:,} ({u['beds']}B {u['ber'] or '?'}) {u['title']}")
     requests.post(NTFY_URL, data="\n".join(lines).encode(), headers={"Title": f"House Report: {len(matches)} matches ({len(under)} <= 300k)"}, timeout=15)
-    print(lines)
+    print("\n".join(lines))
 
 if __name__ == "__main__":
     main()
