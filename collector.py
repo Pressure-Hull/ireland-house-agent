@@ -5,8 +5,10 @@ from playwright.sync_api import sync_playwright
 NTFY_TOPIC = "ireland-house-agent-9821"
 MAX_BUDGET, DAYS_IN_OFFICE, MAX_WALK, MAX_TRAIN = 300_000, 2, 22, 105
 STATE_FILE, OUTPUT_FILE, GEO_FILE = "seen_houses.json", "listings.json", "geo_cache.json"
-HTTPS = "https:" + "//"
-NTFY_URL = HTTPS + "ntfy.sh/" + NTFY_TOPIC
+
+SLASH = chr(47)
+HTTPS = "https:" + SLASH + SLASH
+NTFY_URL = HTTPS + SLASH.join(["ntfy.sh", NTFY_TOPIC])
 HOST = HTTPS + "www.myhome.ie"
 
 STATIONS = {
@@ -23,13 +25,13 @@ STATIONS = {
     "Ballina": (54.1086, -9.1608, 220, "Heuston", False),
 }
 
-TARGETS = [
-    ("Athlone", HOST + "/residential/westmeath/property-for-sale?maxprice=300000&minbeds=2&maxbeds=3"),
-    ("Portlaoise", HOST + "/residential/laois/property-for-sale?maxprice=300000&minbeds=2&maxbeds=3"),
-    ("Dundalk", HOST + "/residential/louth/property-for-sale?maxprice=300000&minbeds=2&maxbeds=3"),
-    ("Meath", HOST + "/residential/meath/property-for-sale?maxprice=300000&minbeds=2&maxbeds=3"),
-    ("Tullamore", HOST + "/residential/offaly/property-for-sale?maxprice=300000&minbeds=2&maxbeds=3"),
-    ("Longford", HOST + "/residential/longford/property-for-sale?maxprice=300000&minbeds=2&maxbeds=3"),
+COUNTIES = [
+    ("Athlone", "westmeath"),
+    ("Portlaoise", "laois"),
+    ("Dundalk", "louth"),
+    ("Meath", "meath"),
+    ("Tullamore", "offaly"),
+    ("Longford", "longford"),
 ]
 
 EXCL_RE = re.compile(r"\b(apartment|flat|duplex|studio|site)\b", re.I)
@@ -42,23 +44,23 @@ def dist_km(lat1, lon1, lat2, lon2):
     return 12742.0 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
 
 def nearest_st(lat, lon):
-    n, km, tm, trm, col = min(((k, dist_km(lat, lon, v, v), v, v, v) for k, v in STATIONS.items()), key=lambda x: x)
+    n, km, tm, trm, col = min(((k, dist_km(lat, lon, v[0], v[1]), v[2], v[3], v[4]) for k, v in STATIONS.items()), key=lambda x: x[1])
     return n, round(((km * 1.25) / 5.0) * 60), tm, trm, col
 
 def geocode(addr, town, cache):
     key = f"{addr}|{town}"
     if key in cache:
         val = cache.get(key)
-        return (val, val) if val else None
-    nom = HTTPS + "nominatim.openstreetmap.org/search"
+        return (val[0], val[1]) if val else None
+    nom = HTTPS + SLASH.join(["nominatim.openstreetmap.org", "search"])
     for q in (f"{addr}, Ireland", f"{addr}, {town}, Ireland"):
         try:
-            r = requests.get(nom, params={"q": q, "format": "json", "limit": 1}, headers={"User-Agent": "HouseAgent/3.0"}, timeout=10).json()
+            r = requests.get(nom, params={"q": q, "format": "json", "limit": 1}, headers={"User-Agent": "HouseAgent/4.0"}, timeout=10).json()
             time.sleep(1.1)
             if r:
-                first = next(iter(r))
+                first = r[0]
                 cache[key] = [float(first["lat"]), float(first["lon"])]
-                return (cache[key], cache[key])
+                return (cache[key][0], cache[key][1])
         except Exception:
             pass
     cache[key] = None
@@ -70,15 +72,16 @@ def run():
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         page = browser.new_context(user_agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36").new_page()
-        for town, url in TARGETS:
+        for town, county in COUNTIES:
+            url = SLASH.join([HOST, "residential", county, "property-for-sale"]) + "?maxprice=300000&minbeds=2&maxbeds=3"
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=30000)
                 page.wait_for_timeout(4500)
                 soup = BeautifulSoup(page.content(), "html.parser")
                 seen_u, cards = set(), []
-                for a in soup.find_all("a", href=re.compile(r"/residential/brochure/")):
+                for a in soup.find_all("a", href=re.compile("brochure")):
                     href = a.get("href", "")
-                    f_url = href if href.startswith("http") else f"{HOST}{href}"
+                    f_url = href if href.startswith("http") else (HOST + (href if href.startswith(SLASH) else SLASH + href))
                     if f_url in seen_u:
                         continue
                     seen_u.add(f_url)
@@ -86,13 +89,14 @@ def run():
                     pm, bm = re.search(r"€\s*([\d,]+)", txt), re.search(r"\b(\d+)\s*(?:bed|beds|bedroom)\b", txt, re.I)
                     if not pm or not bm:
                         continue
-                    slug = re.search(r"/brochure/([^/]+)/", f_url)
-                    title = slug.group(1).replace("-", " ").title() if slug else txt[:80]
+                    parts = [x for x in f_url.split(SLASH) if x]
+                    slug = parts[-2] if len(parts) >= 2 else ""
+                    title = slug.replace("-", " ").title() if slug else txt[:80]
                     ber_m = re.search(r"\b(A[1-3]|B[1-3]|C[1-3]|D[1-2]|[E-G])\b", txt)
                     item = {"id": f_url, "town": town, "title": title, "price": int(pm.group(1).replace(",", "")), "beds": int(bm.group(1)), "ber": ber_m.group(1).upper() if ber_m else "", "url": f_url}
                     cards.append(item)
                     raw.append(item)
-                print(f"[{town}] Rendered {len(cards)} cards")
+                print(f"[{town}] Rendered {len(cards)} cards | URL: {url}")
                 for it in cards:
                     if it["price"] > MAX_BUDGET or it["beds"] not in (2, 3) or EXCL_RE.search(it["title"]):
                         continue
@@ -102,7 +106,7 @@ def run():
                     coords = geocode(it["title"], town, geo)
                     if not coords:
                         continue
-                    st, wm, tm, trm, col = nearest_st(coords, coords)
+                    st, wm, tm, trm, col = nearest_st(coords[0], coords[1])
                     if wm > MAX_WALK or tm > MAX_TRAIN:
                         continue
                     page.goto(it["url"], wait_until="domcontentloaded", timeout=25000)
@@ -141,4 +145,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-                    
+    
