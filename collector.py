@@ -1,6 +1,7 @@
 import json, math, os, re, requests
 
-NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "ireland-house-agent-9821")
+# Reads from GitHub Secret NTFY_TOPIC if set, otherwise falls back to your current topic
+NTFY_TOPIC = os.environ.get("NTFY_TOPIC") or "ireland-house-agent-9821"
 MAX_BUDGET, DAYS_IN_OFFICE, MAX_WALK, MAX_TRAIN = 360_000, 2, 18, 75
 STATE_FILE, OUTPUT_FILE = "seen_houses.json", "listings.json"
 
@@ -32,22 +33,41 @@ REGIONS = [
 
 EXCL_RE = re.compile(r"\b(apartment|flat|duplex|studio|site)\b", re.I)
 BER_OK = {"A1", "A2", "A3", "B1", "B2", "B3", "B", "C1"}
-GARDEN_KW = ("rear garden", "back garden", "lawn", "south-facing garden", "west-facing garden", "east-facing garden", "enclosed garden", "private garden", "garden")
-HEADERS = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36", "Accept": "application/json"}
+GARDEN_KW = (
+    "rear garden",
+    "back garden",
+    "lawn",
+    "south-facing garden",
+    "west-facing garden",
+    "east-facing garden",
+    "enclosed garden",
+    "private garden",
+    "garden",
+)
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36",
+    "Accept": "application/json",
+}
+
 
 def dist_km(lat1, lon1, lat2, lon2):
     p1, p2 = math.radians(lat1), math.radians(lat2)
-    a = math.sin(math.radians(lat2 - lat1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(math.radians(lon2 - lon1) / 2) ** 2
+    a = (
+        math.sin(math.radians(lat2 - lat1) / 2) ** 2
+        + math.cos(p1) * math.cos(p2) * math.sin(math.radians(lon2 - lon1) / 2) ** 2
+    )
     return 12742.0 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+
 
 def nearest_st(lat, lon):
     best = min(
         ((k, dist_km(lat, lon, v[0], v[1]), v[2], v[3], v[4]) for k, v in STATIONS.items()),
-        key=lambda x: x[1]
+        key=lambda x: x[1],
     )
     n, km, tm, trm, col = best
     walk_mins = round(((km * 1.25) / 5.0) * 60)
     return n, walk_mins, tm, trm, col
+
 
 def run():
     raw, matches, under = [], [], []
@@ -83,8 +103,15 @@ def run():
                 pid = r.get("PropertyId") or r.get("Id")
                 title = r.get("DisplayAddress") or r.get("Address") or ""
                 b_url = r.get("BrochureUrl") or ""
-                f_url = b_url if b_url.startswith("http") else (SITE_URL + (b_url if b_url.startswith(SLASH) else SLASH + b_url))
-                price = int(re.sub(r"[^\d]", "", str(r.get("PriceAsString") or r.get("Price") or "0")) or 0)
+                f_url = (
+                    b_url
+                    if b_url.startswith("http")
+                    else (SITE_URL + (b_url if b_url.startswith(SLASH) else SLASH + b_url))
+                )
+                price = int(
+                    re.sub(r"[^\d]", "", str(r.get("PriceAsString") or r.get("Price") or "0"))
+                    or 0
+                )
                 bm = re.search(r"(\d+)", str(r.get("BedsString") or r.get("Beds") or "0"))
                 beds = int(bm.group(1)) if bm else 0
                 ber = str(r.get("BerRating") or "").strip().upper()
@@ -95,7 +122,18 @@ def run():
 
                 if not price or not title:
                     continue
-                it = {"id": str(pid or f_url), "town": town, "title": title, "price": price, "beds": beds, "ber": ber, "type": ptype, "lat": lat, "lon": lon, "url": f_url}
+                it = {
+                    "id": str(pid or f_url),
+                    "town": town,
+                    "title": title,
+                    "price": price,
+                    "beds": beds,
+                    "ber": ber,
+                    "type": ptype,
+                    "lat": lat,
+                    "lon": lon,
+                    "url": f_url,
+                }
                 raw.append(it)
 
                 if price > MAX_BUDGET or beds not in (3, 4) or EXCL_RE.search(f"{ptype} {title}"):
@@ -111,7 +149,9 @@ def run():
                 full_txt = f"{title} {desc}".lower()
                 if not any(kw in full_txt for kw in GARDEN_KW):
                     try:
-                        b_html = requests.get(f_url, headers={"User-Agent": "Mozilla/5.0"}, timeout=15).text.lower()
+                        b_html = requests.get(
+                            f_url, headers={"User-Agent": "Mozilla/5.0"}, timeout=15
+                        ).text.lower()
                         if not any(kw in b_html for kw in GARDEN_KW):
                             continue
                     except Exception:
@@ -120,11 +160,28 @@ def run():
                 # Lower score = better value (rewards 4 beds, BER A/B, and shorter walk/train)
                 ber_mult = 0.92 if ber.startswith("A") else (0.96 if ber.startswith("B") else 1.0)
                 bed_mult = 0.88 if beds == 4 else 1.0
-                score = round((price / beds) * (1 + wm / 25.0) * (1 + (tm / 60.0) * 0.12 * DAYS_IN_OFFICE) * ber_mult * bed_mult)
-                matches.append({**it, "station": st, "terminal": trm, "walk": wm, "train": tm, "college": col, "score": score})
+                score = round(
+                    (price / beds)
+                    * (1 + wm / 25.0)
+                    * (1 + (tm / 60.0) * 0.12 * DAYS_IN_OFFICE)
+                    * ber_mult
+                    * bed_mult
+                )
+                matches.append(
+                    {
+                        **it,
+                        "station": st,
+                        "terminal": trm,
+                        "walk": wm,
+                        "train": tm,
+                        "college": col,
+                        "score": score,
+                    }
+                )
         except Exception as e:
             print(f"[{town}] Err: {e}")
     return raw, matches, under
+
 
 def main():
     seen = json.load(open(STATE_FILE)) if os.path.exists(STATE_FILE) else {}
@@ -146,11 +203,19 @@ def main():
             )
             seen[m["id"]] = m["price"]
     json.dump(seen, open(STATE_FILE, "w"), indent=2)
-    lines = [f"Scanned {len(raw)} | 3-4B <=360k: {len(under)} | Station-Walk A/B/C1 matches: {len(matches)}"]
+    lines = [
+        f"Scanned {len(raw)} | 3-4B <=360k: {len(under)} | Station-Walk A/B/C1 matches: {len(matches)}"
+    ]
     for u in sorted(under, key=lambda x: x["price"])[:3]:
         lines.append(f"- EUR {u['price']:,} ({u['beds']}B {u['ber'] or '?'}) {u['title']}")
-    requests.post(NTFY_URL, data="\n".join(lines).encode(), headers={"Title": f"House Report: {len(matches)} matches ({len(under)} <= 360k)"}, timeout=15)
+    requests.post(
+        NTFY_URL,
+        data="\n".join(lines).encode(),
+        headers={"Title": f"House Report: {len(matches)} matches ({len(under)} <= 360k)"},
+        timeout=15,
+    )
     print("\n".join(lines))
+
 
 if __name__ == "__main__":
     main()
