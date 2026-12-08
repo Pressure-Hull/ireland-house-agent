@@ -81,9 +81,9 @@ def run():
             "SortBy": 2,
             "SortDirection": 1,
             "SearchRequest": {
-                "ChannelIds":,
-                "PropertyClassIds":,
-                "RegionIds": [region_id],
+                "ChannelIds": list((1,)),
+                "PropertyClassIds": list((1,)),
+                "RegionIds": list((region_id,)),
                 "MaxPrice": MAX_BUDGET,
                 "MinBeds": 3,
                 "MaxBeds": 4,
