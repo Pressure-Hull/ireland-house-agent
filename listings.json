@@ -648,18 +648,6 @@
     "url": "https://www.daft.ie/for-sale/5-riverside-crescent-marsh-road-drogheda-co-louth/6727461"
   },
   {
-    "id": "6726229",
-    "town": "Drogheda",
-    "title": "1 The Court, Martello Village, Drogheda, Co. Louth, A92XPC3",
-    "price": 335000,
-    "beds": 3,
-    "ber": "C",
-    "type": "End of Terrace",
-    "lat": 53.706604,
-    "lon": -6.336018,
-    "url": "https://www.daft.ie/for-sale/1-the-court-martello-village-drogheda-co-louth/6726229"
-  },
-  {
     "id": "6724284",
     "town": "Drogheda",
     "title": "65 Rosevale, Drogheda, Co. Louth, A92C66H",
@@ -816,6 +804,18 @@
     "url": "https://www.daft.ie/for-sale/16-william-street-drogheda-co-louth/6678384"
   },
   {
+    "id": "6678557",
+    "town": "Drogheda",
+    "title": "78 Ascal A Haon, Drogheda, Co. Louth, A92E18X",
+    "price": 300000,
+    "beds": 3,
+    "ber": "C3",
+    "type": "Terrace",
+    "lat": 53.723176,
+    "lon": -6.345236,
+    "url": "https://www.daft.ie/for-sale/78-ascal-a-haon-drogheda-co-louth/6678557"
+  },
+  {
     "id": "6726328",
     "town": "Laytown",
     "title": "4 The Drive, Inse Bay (plus KITCHEN EXTENSION), Laytown, Co. Meath, A92C6X4",
@@ -826,18 +826,6 @@
     "lat": 53.686974,
     "lon": -6.246373,
     "url": "https://www.daft.ie/for-sale/4-the-drive-inse-bay-plus-kitchen-extension-laytown-co-meath/6726328"
-  },
-  {
-    "id": "6703771",
-    "town": "Laytown",
-    "title": "2 The Heath, Inse Bay, Laytown, Co. Meath, A92W0F6",
-    "price": 350000,
-    "beds": 4,
-    "ber": "C",
-    "type": "End of Terrace",
-    "lat": 53.686891,
-    "lon": -6.248382,
-    "url": "https://www.daft.ie/for-sale/2-the-heath-inse-bay-laytown-co-meath/6703771"
   },
   {
     "id": "6728814",
@@ -998,7 +986,7 @@
   {
     "id": "6682407",
     "town": "Dundalk",
-    "title": "57 Anne Street, Dundalk, Co. Louth, A91 E0F4",
+    "title": "57 Anne Street, Dundalk, Co. Louth, A91E0F4",
     "price": 245000,
     "beds": 3,
     "ber": "D2",
