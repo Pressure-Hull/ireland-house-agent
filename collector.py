@@ -1,7 +1,6 @@
 import json, math, os, re, requests
 
-# Reads from GitHub Secret NTFY_TOPIC if set, otherwise falls back to your current topic
-NTFY_TOPIC = os.environ.get("NTFY_TOPIC") or "ireland-house-agent-9821"
+NTFY_TOPIC = os.environ["NTFY_TOPIC"]
 MAX_BUDGET, DAYS_IN_OFFICE, MAX_WALK, MAX_TRAIN = 360_000, 2, 18, 75
 STATE_FILE, OUTPUT_FILE = "seen_houses.json", "listings.json"
 
@@ -11,7 +10,6 @@ NTFY_URL = HTTPS + SLASH.join(["ntfy.sh", NTFY_TOPIC])
 API_URL = HTTPS + SLASH.join(["api.myhome.ie", "v5", "search"])
 SITE_URL = HTTPS + "www.myhome.ie"
 
-# (lat, lon, train_mins_to_dublin, dublin_terminal, has_third_level_college)
 STATIONS = {
     "Kildare Town": (53.1586, -6.9114, 38, "Heuston", False),
     "Newbridge": (53.1869, -6.7989, 35, "Heuston / Pearse", False),
@@ -157,7 +155,6 @@ def run():
                     except Exception:
                         continue
 
-                # Lower score = better value (rewards 4 beds, BER A/B, and shorter walk/train)
                 ber_mult = 0.92 if ber.startswith("A") else (0.96 if ber.startswith("B") else 1.0)
                 bed_mult = 0.88 if beds == 4 else 1.0
                 score = round(
@@ -219,3 +216,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    
