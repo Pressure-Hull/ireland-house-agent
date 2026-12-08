@@ -1,5 +1,6 @@
-import json, math, os, re, requests
+import json, math, os, re, time, requests
 from bs4 import BeautifulSoup
+from playwright.sync_api import sync_playwright
 
 NTFY_TOPIC = os.environ["NTFY_TOPIC"].strip()
 MAX_BUDGET, DAYS_IN_OFFICE, MAX_WALK, MAX_TRAIN = 360_000, 2, 18, 75
@@ -10,6 +11,7 @@ HTTPS = "https:" + SLASH + SLASH
 NTFY_URL = HTTPS + SLASH.join(["ntfy.sh", NTFY_TOPIC])
 DAFT_BASE = HTTPS + "www.daft.ie"
 
+# (lat, lon, train_mins_to_dublin, dublin_terminal, has_third_level_college)
 STATIONS = {
     "Kildare Town": (53.1586, -6.9114, 38, "Heuston", False),
     "Newbridge": (53.1869, -6.7989, 35, "Heuston / Pearse", False),
@@ -33,10 +35,6 @@ TOWN_SLUGS = [
 
 EXCL_RE = re.compile(r"\b(apartment|flat|duplex|studio|site)\b", re.I)
 BER_OK = {"A1", "A2", "A3", "B1", "B2", "B3", "B", "C1"}
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
-    "Accept-Language": "en-IE,en;q=0.9",
-}
 
 
 def dist_km(lat1, lon1, lat2, lon2):
@@ -62,98 +60,110 @@ def run():
     raw, matches, under = [], [], []
     seen_in_run = set()
 
-    for town, slug in TOWN_SLUGS:
-        url = (
-            DAFT_BASE
-            + SLASH
-            + SLASH.join(["property-for-sale", slug, "houses"])
-            + f"?salePrice_from=240000&salePrice_to={MAX_BUDGET}&numBeds_from=3&numBeds_to=4&sort=publishDateDesc"
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        context = browser.new_context(
+            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
+            locale="en-IE",
+            viewport={"width": 1280, "height": 800},
         )
-        try:
-            resp = requests.get(url, headers=HEADERS, timeout=25)
-            if resp.status_code != 200:
-                print(f"[{town}] HTTP {resp.status_code}")
-                continue
+        page = context.new_page()
 
-            soup = BeautifulSoup(resp.text, "html.parser")
-            tag = soup.find("script", id="__NEXT_DATA__")
-            if not tag:
-                print(f"[{town}] No __NEXT_DATA__ found")
-                continue
+        for town, slug in TOWN_SLUGS:
+            url = (
+                DAFT_BASE
+                + SLASH
+                + SLASH.join(["property-for-sale", slug, "houses"])
+                + f"?salePrice_from=240000&salePrice_to={MAX_BUDGET}&numBeds_from=3&numBeds_to=4&sort=publishDateDesc"
+            )
+            try:
+                resp = page.goto(url, wait_until="domcontentloaded", timeout=35000)
+                status = resp.status if resp else 0
+                page.wait_for_timeout(2000)
+                html = page.content()
 
-            data = json.loads(tag.string)
-            listings = data.get("props", {}).get("pageProps", {}).get("listings", [])
-            print(f"[{town}] Found {len(listings)} listings")
-
-            for item in listings:
-                r = item.get("listing", {})
-                lid = str(r.get("id") or "")
-                if not lid or lid in seen_in_run:
-                    continue
-                seen_in_run.add(lid)
-
-                title = r.get("title") or ""
-                seo = r.get("seoFriendlyPath") or ""
-                f_url = (DAFT_BASE + seo) if seo else url
-                price_str = str(r.get("price") or "0")
-                price = int(re.sub(r"[^\d]", "", price_str) or 0)
-                bm = re.search(r"(\d+)", str(r.get("numBedrooms") or "0"))
-                beds = int(bm.group(1)) if bm else 0
-                ber = str((r.get("ber") or {}).get("rating") or "").strip().upper()
-                ptype = str(r.get("propertyType") or "")
-                coords = (r.get("point") or {}).get("coordinates") or list((0, 0))
-                lon = float(coords[0]) if len(coords) >= 2 else 0.0
-                lat = float(coords[1]) if len(coords) >= 2 else 0.0
-
-                if not price or not title:
+                soup = BeautifulSoup(html, "html.parser")
+                tag = soup.find("script", id="__NEXT_DATA__")
+                if not tag:
+                    print(f"[{town}] HTTP {status} - No __NEXT_DATA__ found")
                     continue
 
-                it = {
-                    "id": lid,
-                    "town": town,
-                    "title": title,
-                    "price": price,
-                    "beds": beds,
-                    "ber": ber,
-                    "type": ptype,
-                    "lat": lat,
-                    "lon": lon,
-                    "url": f_url,
-                }
-                raw.append(it)
+                data = json.loads(tag.string)
+                listings = data.get("props", {}).get("pageProps", {}).get("listings", [])
+                print(f"[{town}] HTTP {status} - Found {len(listings)} listings")
 
-                if price > MAX_BUDGET or beds not in (3, 4) or EXCL_RE.search(f"{ptype} {title}"):
-                    continue
-                under.append(it)
+                for item in listings:
+                    r = item.get("listing", {})
+                    lid = str(r.get("id") or "")
+                    if not lid or lid in seen_in_run:
+                        continue
+                    seen_in_run.add(lid)
 
-                if ber not in BER_OK or not lat or not lon:
-                    continue
-                st, wm, tm, trm, col = nearest_st(lat, lon)
-                if wm > MAX_WALK or tm > MAX_TRAIN:
-                    continue
+                    title = r.get("title") or ""
+                    seo = r.get("seoFriendlyPath") or ""
+                    f_url = (DAFT_BASE + seo) if seo else url
+                    price_str = str(r.get("price") or "0")
+                    price = int(re.sub(r"[^\d]", "", price_str) or 0)
+                    bm = re.search(r"(\d+)", str(r.get("numBedrooms") or "0"))
+                    beds = int(bm.group(1)) if bm else 0
+                    ber = str((r.get("ber") or {}).get("rating") or "").strip().upper()
+                    ptype = str(r.get("propertyType") or "")
+                    coords = (r.get("point") or {}).get("coordinates") or list((0, 0))
+                    lon = float(coords[0]) if len(coords) >= 2 else 0.0
+                    lat = float(coords[1]) if len(coords) >= 2 else 0.0
 
-                ber_mult = 0.92 if ber.startswith("A") else (0.96 if ber.startswith("B") else 1.0)
-                bed_mult = 0.88 if beds == 4 else 1.0
-                score = round(
-                    (price / beds)
-                    * (1 + wm / 25.0)
-                    * (1 + (tm / 60.0) * 0.12 * DAYS_IN_OFFICE)
-                    * ber_mult
-                    * bed_mult
-                )
-                matches.append(
-                    {
-                        **it,
-                        "station": st,
-                        "terminal": trm,
-                        "walk": wm,
-                        "train": tm,
-                        "college": col,
-                        "score": score,
+                    if not price or not title:
+                        continue
+
+                    it = {
+                        "id": lid,
+                        "town": town,
+                        "title": title,
+                        "price": price,
+                        "beds": beds,
+                        "ber": ber,
+                        "type": ptype,
+                        "lat": lat,
+                        "lon": lon,
+                        "url": f_url,
                     }
-                )
-        except Exception as e:
-            print(f"[{town}] Err: {e}")
+                    raw.append(it)
+
+                    if price > MAX_BUDGET or beds not in (3, 4) or EXCL_RE.search(f"{ptype} {title}"):
+                        continue
+                    under.append(it)
+
+                    if ber not in BER_OK or not lat or not lon:
+                        continue
+                    st, wm, tm, trm, col = nearest_st(lat, lon)
+                    if wm > MAX_WALK or tm > MAX_TRAIN:
+                        continue
+
+                    ber_mult = 0.92 if ber.startswith("A") else (0.96 if ber.startswith("B") else 1.0)
+                    bed_mult = 0.88 if beds == 4 else 1.0
+                    score = round(
+                        (price / beds)
+                        * (1 + wm / 25.0)
+                        * (1 + (tm / 60.0) * 0.12 * DAYS_IN_OFFICE)
+                        * ber_mult
+                        * bed_mult
+                    )
+                    matches.append(
+                        {
+                            **it,
+                            "station": st,
+                            "terminal": trm,
+                            "walk": wm,
+                            "train": tm,
+                            "college": col,
+                            "score": score,
+                        }
+                    )
+                time.sleep(1.5)
+            except Exception as e:
+                print(f"[{town}] Err: {e}")
+
+        browser.close()
 
     return raw, matches, under
 
@@ -205,3 +215,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    
