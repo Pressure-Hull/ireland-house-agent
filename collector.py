@@ -1,11 +1,14 @@
 import json, math, os, re, requests
 from bs4 import BeautifulSoup
 
-NTFY_TOPIC = os.environ["NTFY_TOPIC"]
+NTFY_TOPIC = os.environ["NTFY_TOPIC"].strip()
 MAX_BUDGET, DAYS_IN_OFFICE, MAX_WALK, MAX_TRAIN = 360_000, 2, 18, 75
 STATE_FILE, OUTPUT_FILE = "seen_houses.json", "listings.json"
 
-NTFY_URL = f"https://ntfy.sh{NTFY_TOPIC}"
+SLASH = chr(47)
+HTTPS = "https:" + SLASH + SLASH
+NTFY_URL = HTTPS + SLASH.join(["ntfy.sh", NTFY_TOPIC])
+DAFT_BASE = HTTPS + "www.daft.ie"
 
 STATIONS = {
     "Kildare Town": (53.1586, -6.9114, 38, "Heuston", False),
@@ -18,14 +21,14 @@ STATIONS = {
     "Athlone": (53.4272, -7.9372, 85, "Heuston", True),
 }
 
-SEARCH_URLS = [
-    ("Kildare Town", "https://daft.ie"),
-    ("Newbridge", "https://daft.ie"),
-    ("Portarlington", "https://daft.ie"),
-    ("Portlaoise", "https://daft.ie"),
-    ("Drogheda", "https://daft.ie"),
-    ("Laytown", "https://daft.ie"),
-    ("Dundalk", "https://daft.ie"),
+TOWN_SLUGS = [
+    ("Kildare Town", "kildare-kildare"),
+    ("Newbridge", "newbridge-kildare"),
+    ("Portarlington", "portarlington-laois"),
+    ("Portlaoise", "portlaoise-laois"),
+    ("Drogheda", "drogheda-louth"),
+    ("Laytown", "laytown-meath"),
+    ("Dundalk", "dundalk-louth"),
 ]
 
 EXCL_RE = re.compile(r"\b(apartment|flat|duplex|studio|site)\b", re.I)
@@ -59,7 +62,13 @@ def run():
     raw, matches, under = [], [], []
     seen_in_run = set()
 
-    for town, url in SEARCH_URLS:
+    for town, slug in TOWN_SLUGS:
+        url = (
+            DAFT_BASE
+            + SLASH
+            + SLASH.join(["property-for-sale", slug, "houses"])
+            + f"?salePrice_from=240000&salePrice_to={MAX_BUDGET}&numBeds_from=3&numBeds_to=4&sort=publishDateDesc"
+        )
         try:
             resp = requests.get(url, headers=HEADERS, timeout=25)
             if resp.status_code != 200:
@@ -85,7 +94,7 @@ def run():
 
                 title = r.get("title") or ""
                 seo = r.get("seoFriendlyPath") or ""
-                f_url = f"https://daft.ie{seo}" if seo else url
+                f_url = (DAFT_BASE + seo) if seo else url
                 price_str = str(r.get("price") or "0")
                 price = int(re.sub(r"[^\d]", "", price_str) or 0)
                 bm = re.search(r"(\d+)", str(r.get("numBedrooms") or "0"))
@@ -196,4 +205,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
