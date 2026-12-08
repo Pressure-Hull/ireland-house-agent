@@ -1,14 +1,11 @@
 import json, math, os, re, requests
+from bs4 import BeautifulSoup
 
 NTFY_TOPIC = os.environ["NTFY_TOPIC"]
 MAX_BUDGET, DAYS_IN_OFFICE, MAX_WALK, MAX_TRAIN = 360_000, 2, 18, 75
 STATE_FILE, OUTPUT_FILE = "seen_houses.json", "listings.json"
 
-SLASH = chr(47)
-HTTPS = "https:" + SLASH + SLASH
-NTFY_URL = HTTPS + SLASH.join(["ntfy.sh", NTFY_TOPIC])
-API_URL = HTTPS + SLASH.join(["api.myhome.ie", "v5", "search"])
-SITE_URL = HTTPS + "www.myhome.ie"
+NTFY_URL = f"https://ntfy.sh{NTFY_TOPIC}"
 
 STATIONS = {
     "Kildare Town": (53.1586, -6.9114, 38, "Heuston", False),
@@ -21,30 +18,21 @@ STATIONS = {
     "Athlone": (53.4272, -7.9372, 85, "Heuston", True),
 }
 
-REGIONS = [
-    ("Kildare", "kildare", 4169),
-    ("Portlaoise & Portarlington", "laois", 4173),
-    ("Portarlington (Offaly side)", "offaly", 4180),
-    ("Drogheda & Dundalk", "louth", 4176),
-    ("Meath (Laytown/Drogheda South)", "meath", 4178),
+SEARCH_URLS = [
+    ("Kildare Town", "https://daft.ie"),
+    ("Newbridge", "https://daft.ie"),
+    ("Portarlington", "https://daft.ie"),
+    ("Portlaoise", "https://daft.ie"),
+    ("Drogheda", "https://daft.ie"),
+    ("Laytown", "https://daft.ie"),
+    ("Dundalk", "https://daft.ie"),
 ]
 
 EXCL_RE = re.compile(r"\b(apartment|flat|duplex|studio|site)\b", re.I)
 BER_OK = {"A1", "A2", "A3", "B1", "B2", "B3", "B", "C1"}
-GARDEN_KW = (
-    "rear garden",
-    "back garden",
-    "lawn",
-    "south-facing garden",
-    "west-facing garden",
-    "east-facing garden",
-    "enclosed garden",
-    "private garden",
-    "garden",
-)
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36",
-    "Accept": "application/json",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
+    "Accept-Language": "en-IE,en;q=0.9",
 }
 
 
@@ -69,59 +57,50 @@ def nearest_st(lat, lon):
 
 def run():
     raw, matches, under = [], [], []
-    for town, slug, region_id in REGIONS:
-        payload = {
-            "ApiKey": "42975852-2413-4855-9713-351335133513",
-            "CorrelationId": "house-agent-scan",
-            "RequestTypeId": 2,
-            "RequestVerb": "POST",
-            "Endpoint": API_URL,
-            "Page": 1,
-            "PageSize": 50,
-            "SortBy": 2,
-            "SortDirection": 1,
-            "SearchRequest": {
-                "ChannelIds": list((1,)),
-                "PropertyClassIds": list((1,)),
-                "RegionIds": list((region_id,)),
-                "MaxPrice": MAX_BUDGET,
-                "MinBeds": 3,
-                "MaxBeds": 4,
-            },
-        }
+    seen_in_run = set()
+
+    for town, url in SEARCH_URLS:
         try:
-            resp = requests.post(API_URL, json=payload, headers=HEADERS, timeout=20)
+            resp = requests.get(url, headers=HEADERS, timeout=25)
             if resp.status_code != 200:
-                print(f"[{town}] API HTTP {resp.status_code}: {resp.text[:120]}")
+                print(f"[{town}] HTTP {resp.status_code}")
                 continue
-            data = resp.json()
-            results = data.get("SearchResults") or data.get("Results") or []
-            print(f"[{town}] API returned {len(results)} listings")
-            for r in results:
-                pid = r.get("PropertyId") or r.get("Id")
-                title = r.get("DisplayAddress") or r.get("Address") or ""
-                b_url = r.get("BrochureUrl") or ""
-                f_url = (
-                    b_url
-                    if b_url.startswith("http")
-                    else (SITE_URL + (b_url if b_url.startswith(SLASH) else SLASH + b_url))
-                )
-                price = int(
-                    re.sub(r"[^\d]", "", str(r.get("PriceAsString") or r.get("Price") or "0"))
-                    or 0
-                )
-                bm = re.search(r"(\d+)", str(r.get("BedsString") or r.get("Beds") or "0"))
+
+            soup = BeautifulSoup(resp.text, "html.parser")
+            tag = soup.find("script", id="__NEXT_DATA__")
+            if not tag:
+                print(f"[{town}] No __NEXT_DATA__ found")
+                continue
+
+            data = json.loads(tag.string)
+            listings = data.get("props", {}).get("pageProps", {}).get("listings", [])
+            print(f"[{town}] Found {len(listings)} listings")
+
+            for item in listings:
+                r = item.get("listing", {})
+                lid = str(r.get("id") or "")
+                if not lid or lid in seen_in_run:
+                    continue
+                seen_in_run.add(lid)
+
+                title = r.get("title") or ""
+                seo = r.get("seoFriendlyPath") or ""
+                f_url = f"https://daft.ie{seo}" if seo else url
+                price_str = str(r.get("price") or "0")
+                price = int(re.sub(r"[^\d]", "", price_str) or 0)
+                bm = re.search(r"(\d+)", str(r.get("numBedrooms") or "0"))
                 beds = int(bm.group(1)) if bm else 0
-                ber = str(r.get("BerRating") or "").strip().upper()
-                ptype = str(r.get("PropertyType") or "")
-                lat = float(r.get("Latitude") or 0)
-                lon = float(r.get("Longitude") or 0)
-                desc = str(r.get("GroupDescription") or r.get("Description") or "")
+                ber = str((r.get("ber") or {}).get("rating") or "").strip().upper()
+                ptype = str(r.get("propertyType") or "")
+                coords = (r.get("point") or {}).get("coordinates") or list((0, 0))
+                lon = float(coords[0]) if len(coords) >= 2 else 0.0
+                lat = float(coords[1]) if len(coords) >= 2 else 0.0
 
                 if not price or not title:
                     continue
+
                 it = {
-                    "id": str(pid or f_url),
+                    "id": lid,
                     "town": town,
                     "title": title,
                     "price": price,
@@ -143,17 +122,6 @@ def run():
                 st, wm, tm, trm, col = nearest_st(lat, lon)
                 if wm > MAX_WALK or tm > MAX_TRAIN:
                     continue
-
-                full_txt = f"{title} {desc}".lower()
-                if not any(kw in full_txt for kw in GARDEN_KW):
-                    try:
-                        b_html = requests.get(
-                            f_url, headers={"User-Agent": "Mozilla/5.0"}, timeout=15
-                        ).text.lower()
-                        if not any(kw in b_html for kw in GARDEN_KW):
-                            continue
-                    except Exception:
-                        continue
 
                 ber_mult = 0.92 if ber.startswith("A") else (0.96 if ber.startswith("B") else 1.0)
                 bed_mult = 0.88 if beds == 4 else 1.0
@@ -177,6 +145,7 @@ def run():
                 )
         except Exception as e:
             print(f"[{town}] Err: {e}")
+
     return raw, matches, under
 
 
@@ -184,6 +153,7 @@ def main():
     seen = json.load(open(STATE_FILE)) if os.path.exists(STATE_FILE) else {}
     raw, matches, under = run()
     json.dump(raw, open(OUTPUT_FILE, "w"), indent=2)
+
     for m in sorted(matches, key=lambda x: x["score"]):
         prev = seen.get(m["id"])
         if prev is None or m["price"] < prev:
@@ -199,21 +169,31 @@ def main():
                 timeout=15,
             )
             seen[m["id"]] = m["price"]
+
     json.dump(seen, open(STATE_FILE, "w"), indent=2)
-    lines = [
-        f"Scanned {len(raw)} | 3-4B <=360k: {len(under)} | Station-Walk A/B/C1 matches: {len(matches)}"
-    ]
-    for u in sorted(under, key=lambda x: x["price"])[:3]:
-        lines.append(f"- EUR {u['price']:,} ({u['beds']}B {u['ber'] or '?'}) {u['title']}")
-    requests.post(
-        NTFY_URL,
-        data="\n".join(lines).encode(),
-        headers={"Title": f"House Report: {len(matches)} matches ({len(under)} <= 360k)"},
-        timeout=15,
-    )
-    print("\n".join(lines))
+
+    if len(raw) == 0:
+        requests.post(
+            NTFY_URL,
+            data=b"Warning: Scanned 0 listings - check GitHub Actions log.",
+            headers={"Title": "House Agent Warning: 0 Scanned"},
+            timeout=15,
+        )
+    else:
+        lines = [
+            f"Scanned {len(raw)} | 3-4B <=360k: {len(under)} | Station-Walk A/B/C1 matches: {len(matches)}"
+        ]
+        for u in sorted(under, key=lambda x: x["price"])[:3]:
+            lines.append(f"- EUR {u['price']:,} ({u['beds']}B {u['ber'] or '?'}) {u['title']}")
+        requests.post(
+            NTFY_URL,
+            data="\n".join(lines).encode(),
+            headers={"Title": f"House Report: {len(matches)} matches ({len(under)} <= 360k)"},
+            timeout=15,
+        )
+        print("\n".join(lines))
 
 
 if __name__ == "__main__":
     main()
-    
+
