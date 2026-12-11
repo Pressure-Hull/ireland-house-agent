@@ -324,6 +324,18 @@
     "url": "https://www.daft.ie/for-sale/29-patrick-street-portarlington-co-offaly/6663758"
   },
   {
+    "id": "6741116",
+    "town": "Portlaoise",
+    "title": "326 Berryridge Avenue, Maryborough Village, Pallas, Co. Laois, R32NA4V",
+    "price": 325000,
+    "beds": 3,
+    "ber": "B",
+    "type": "Semi-D",
+    "lat": 53.037008,
+    "lon": -7.324369,
+    "url": "https://www.daft.ie/for-sale/326-berryridge-avenue-maryborough-village-pallas-co-laois/6741116"
+  },
+  {
     "id": "6737909",
     "town": "Portlaoise",
     "title": "44 Hawthorn Way, Esker Hills, Portlaoise, Co. Laois, R32RX0E",
@@ -552,18 +564,6 @@
     "url": "https://www.daft.ie/for-sale/402-market-mews-maryborough-village-portlaoise-co-laois/6639132"
   },
   {
-    "id": "6616528",
-    "town": "Portlaoise",
-    "title": "3 New Terrace, Dublin Road, Portlaoise, Co. Laois, R32X58N",
-    "price": 300000,
-    "beds": 4,
-    "ber": "D",
-    "type": "Terrace",
-    "lat": 53.038429,
-    "lon": -7.278974,
-    "url": "https://www.daft.ie/for-sale/3-new-terrace-dublin-road-portlaoise-co-laois/6616528"
-  },
-  {
     "id": "6737170",
     "town": "Drogheda",
     "title": "39 College Rise, Drogheda, Drogheda, Co. Louth, A92ET9V",
@@ -744,18 +744,6 @@
     "url": "https://www.daft.ie/for-sale/166-brookville-drogheda-drogheda-co-louth/6711490"
   },
   {
-    "id": "6699214",
-    "town": "Drogheda",
-    "title": "22 George's Street, Drogheda, Drogheda, Co. Louth, A92XWA0",
-    "price": 275000,
-    "beds": 3,
-    "ber": "E1",
-    "type": "End of Terrace",
-    "lat": 53.717501,
-    "lon": -6.356805,
-    "url": "https://www.daft.ie/for-sale/22-georges-street-drogheda-drogheda-co-louth/6699214"
-  },
-  {
     "id": "6698388",
     "town": "Drogheda",
     "title": "23 Weirhope, Marsh Road, Drogheda, Co. Louth, A92KX4P",
@@ -802,6 +790,18 @@
     "lat": 53.723176,
     "lon": -6.345236,
     "url": "https://www.daft.ie/for-sale/78-ascal-a-haon-drogheda-co-louth/6678557"
+  },
+  {
+    "id": "6678002",
+    "town": "Drogheda",
+    "title": "64 College Rise, Drogheda, Co. Louth, A92Y2PY",
+    "price": 300000,
+    "beds": 4,
+    "ber": "E",
+    "type": "Semi-D",
+    "lat": 53.724382,
+    "lon": -6.334507,
+    "url": "https://www.daft.ie/for-sale/64-college-rise-drogheda-co-louth/6678002"
   },
   {
     "id": "6726328",
@@ -910,18 +910,6 @@
     "lat": 53.995677,
     "lon": -6.398512,
     "url": "https://www.daft.ie/for-sale/ash-linn-avenue-road-dundalk-co-louth/6717156"
-  },
-  {
-    "id": "6685581",
-    "town": "Dundalk",
-    "title": "44 College Heights, Dundalk, Co. Louth, A91 T9FX",
-    "price": 325000,
-    "beds": 4,
-    "ber": "B",
-    "type": "Semi-D",
-    "lat": 53.98754,
-    "lon": -6.387597,
-    "url": "https://www.daft.ie/for-sale/44-college-heights-dundalk-co-louth/6685581"
   },
   {
     "id": "6717016",
@@ -1054,5 +1042,17 @@
     "lat": 53.991197,
     "lon": -6.38935,
     "url": "https://www.daft.ie/for-sale/57-woodville-manor-dundalk-co-louth/6678363"
+  },
+  {
+    "id": "6676765",
+    "town": "Dundalk",
+    "title": "29 Emer Terrace, Castletown Road, Dundalk, Co. Louth, A91HNC0",
+    "price": 240000,
+    "beds": 3,
+    "ber": "D1",
+    "type": "Terrace",
+    "lat": 54.01231,
+    "lon": -6.410099,
+    "url": "https://www.daft.ie/for-sale/29-emer-terrace-castletown-road-dundalk-co-louth/6676765"
   }
 ]
