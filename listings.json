@@ -396,18 +396,6 @@
     "url": "https://www.daft.ie/for-sale/61-the-hermitage-portlaoise-portlaoise-co-laois/6731277"
   },
   {
-    "id": "6722660",
-    "town": "Portlaoise",
-    "title": "Mountrath Road, Portlaoise, Portlaoise, Co. Laois, R32EV78",
-    "price": 325000,
-    "beds": 3,
-    "ber": "F",
-    "type": "Detached",
-    "lat": 53.033863,
-    "lon": -7.324203,
-    "url": "https://www.daft.ie/for-sale/mountrath-road-portlaoise-portlaoise-co-laois/6722660"
-  },
-  {
     "id": "6719535",
     "town": "Portlaoise",
     "title": "18 Hawthorn Drive, Portlaoise, Portlaoise, Co. Laois, R32W8RW",
@@ -562,6 +550,30 @@
     "lat": 53.035764,
     "lon": -7.324578,
     "url": "https://www.daft.ie/for-sale/402-market-mews-maryborough-village-portlaoise-co-laois/6639132"
+  },
+  {
+    "id": "6616528",
+    "town": "Portlaoise",
+    "title": "3 New Terrace, Dublin Road, Portlaoise, Co. Laois, R32X58N",
+    "price": 300000,
+    "beds": 4,
+    "ber": "D",
+    "type": "Terrace",
+    "lat": 53.038429,
+    "lon": -7.278974,
+    "url": "https://www.daft.ie/for-sale/3-new-terrace-dublin-road-portlaoise-co-laois/6616528"
+  },
+  {
+    "id": "6742422",
+    "town": "Drogheda",
+    "title": "230 Marian Park, Drogheda, Co. Louth, A92A9KP",
+    "price": 250000,
+    "beds": 3,
+    "ber": "E",
+    "type": "Terrace",
+    "lat": 53.7073173,
+    "lon": -6.359776999999999,
+    "url": "https://www.daft.ie/for-sale/230-marian-park-drogheda-co-louth/6742422"
   },
   {
     "id": "6737170",
@@ -790,18 +802,6 @@
     "lat": 53.723176,
     "lon": -6.345236,
     "url": "https://www.daft.ie/for-sale/78-ascal-a-haon-drogheda-co-louth/6678557"
-  },
-  {
-    "id": "6678002",
-    "town": "Drogheda",
-    "title": "64 College Rise, Drogheda, Co. Louth, A92Y2PY",
-    "price": 300000,
-    "beds": 4,
-    "ber": "E",
-    "type": "Semi-D",
-    "lat": 53.724382,
-    "lon": -6.334507,
-    "url": "https://www.daft.ie/for-sale/64-college-rise-drogheda-co-louth/6678002"
   },
   {
     "id": "6726328",
