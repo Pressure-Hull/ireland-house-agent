@@ -324,6 +324,18 @@
     "url": "https://www.daft.ie/for-sale/29-patrick-street-portarlington-co-offaly/6663758"
   },
   {
+    "id": "6742681",
+    "town": "Portlaoise",
+    "title": "44 Borris Road, Portlaoise, Co. Laois, R32CA2C",
+    "price": 245000,
+    "beds": 3,
+    "ber": "E2",
+    "type": "Semi-D",
+    "lat": 53.038535,
+    "lon": -7.290701,
+    "url": "https://www.daft.ie/for-sale/44-borris-road-portlaoise-co-laois/6742681"
+  },
+  {
     "id": "6741116",
     "town": "Portlaoise",
     "title": "326 Berryridge Avenue, Maryborough Village, Pallas, Co. Laois, R32NA4V",
@@ -550,18 +562,6 @@
     "lat": 53.035764,
     "lon": -7.324578,
     "url": "https://www.daft.ie/for-sale/402-market-mews-maryborough-village-portlaoise-co-laois/6639132"
-  },
-  {
-    "id": "6616528",
-    "town": "Portlaoise",
-    "title": "3 New Terrace, Dublin Road, Portlaoise, Co. Laois, R32X58N",
-    "price": 300000,
-    "beds": 4,
-    "ber": "D",
-    "type": "Terrace",
-    "lat": 53.038429,
-    "lon": -7.278974,
-    "url": "https://www.daft.ie/for-sale/3-new-terrace-dublin-road-portlaoise-co-laois/6616528"
   },
   {
     "id": "6742422",
