@@ -24,18 +24,6 @@
     "url": "https://www.daft.ie/for-sale/4-beechgrove-kildare-kildare-co-kildare/6730606"
   },
   {
-    "id": "6725643",
-    "town": "Kildare Town",
-    "title": "14 Ruanbeg Place, Ruanbeg Manor, Kildare, Co. Kildare, R51AX80",
-    "price": 355000,
-    "beds": 4,
-    "ber": "C1",
-    "type": "Semi-D",
-    "lat": 53.155243,
-    "lon": -6.8943,
-    "url": "https://www.daft.ie/for-sale/14-ruanbeg-place-ruanbeg-manor-kildare-co-kildare/6725643"
-  },
-  {
     "id": "6700510",
     "town": "Kildare Town",
     "title": "83 Ruanbeg Drive, Kildare, Co. Kildare, R51V611",
@@ -58,6 +46,18 @@
     "lat": 53.159969,
     "lon": -6.90777,
     "url": "https://www.daft.ie/for-sale/30-farrenberg-glebe-melitta-road-kildare-town-co-kildare/6681380"
+  },
+  {
+    "id": "6743323",
+    "town": "Kildare Town",
+    "title": "49 Ruanbeg Drive, Ruanbeg Manor, Kildare, Co. Kildare, R51H243",
+    "price": 350000,
+    "beds": 3,
+    "ber": "C",
+    "type": "Semi-D",
+    "lat": 53.157002,
+    "lon": -6.898702,
+    "url": "https://www.daft.ie/for-sale/49-ruanbeg-drive-ruanbeg-manor-kildare-co-kildare/6743323"
   },
   {
     "id": "6217762",
@@ -154,18 +154,6 @@
     "lat": 53.181179,
     "lon": -6.809216,
     "url": "https://www.daft.ie/for-sale/2694-dara-park-newbridge-co-kildare/6689501"
-  },
-  {
-    "id": "6683909",
-    "town": "Newbridge",
-    "title": "153 Moorefield Park, Newbridge, Co. Kildare",
-    "price": 350000,
-    "beds": 4,
-    "ber": "C3",
-    "type": "Semi-D",
-    "lat": 53.1716494,
-    "lon": -6.8034794,
-    "url": "https://www.daft.ie/for-sale/153-moorefield-park-newbridge-co-kildare/6683909"
   },
   {
     "id": "6673927",
@@ -298,18 +286,6 @@
     "lat": 53.166982,
     "lon": -7.218219,
     "url": "https://www.daft.ie/for-sale/33-shandra-woods-portarlington-co-offaly/6672097"
-  },
-  {
-    "id": "6667374",
-    "town": "Portarlington",
-    "title": "22 Abhann Dubh, Portarlington, Co. Offaly, R32K3H6",
-    "price": 280000,
-    "beds": 3,
-    "ber": "C",
-    "type": "Semi-D",
-    "lat": 53.162881,
-    "lon": -7.196795,
-    "url": "https://www.daft.ie/for-sale/22-abhann-dubh-portarlington-co-offaly/6667374"
   },
   {
     "id": "6663758",
@@ -648,18 +624,6 @@
     "url": "https://www.daft.ie/for-sale/5-riverside-crescent-marsh-road-drogheda-co-louth/6727461"
   },
   {
-    "id": "6724284",
-    "town": "Drogheda",
-    "title": "65 Rosevale, Drogheda, Co. Louth, A92C66H",
-    "price": 275000,
-    "beds": 4,
-    "ber": "E",
-    "type": "Semi-D",
-    "lat": 53.7052793829675,
-    "lon": -6.35144572674581,
-    "url": "https://www.daft.ie/for-sale/65-rosevale-drogheda-co-louth/6724284"
-  },
-  {
     "id": "6724220",
     "town": "Drogheda",
     "title": "17 Park Gate, Grangerath, Drogheda, Co. Meath, A92EPD2",
@@ -802,6 +766,18 @@
     "lat": 53.723176,
     "lon": -6.345236,
     "url": "https://www.daft.ie/for-sale/78-ascal-a-haon-drogheda-co-louth/6678557"
+  },
+  {
+    "id": "6678002",
+    "town": "Drogheda",
+    "title": "64 College Rise, Drogheda, Co. Louth, A92Y2PY",
+    "price": 300000,
+    "beds": 4,
+    "ber": "E",
+    "type": "Semi-D",
+    "lat": 53.724382,
+    "lon": -6.334507,
+    "url": "https://www.daft.ie/for-sale/64-college-rise-drogheda-co-louth/6678002"
   },
   {
     "id": "6726328",
