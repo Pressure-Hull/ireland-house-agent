@@ -300,6 +300,30 @@
     "url": "https://www.daft.ie/for-sale/29-patrick-street-portarlington-co-offaly/6663758"
   },
   {
+    "id": "6744940",
+    "town": "Portlaoise",
+    "title": "32 Triogue Manor, Portlaoise, Portlaoise, Co. Laois, R32E3E9",
+    "price": 295000,
+    "beds": 3,
+    "ber": "C",
+    "type": "Semi-D",
+    "lat": 53.041845,
+    "lon": -7.303599,
+    "url": "https://www.daft.ie/for-sale/32-triogue-manor-portlaoise-portlaoise-co-laois/6744940"
+  },
+  {
+    "id": "6743099",
+    "town": "Portlaoise",
+    "title": "23 Carmody Way, Fairgreen, Portlaoise, Co. Laois, R32EP1D",
+    "price": 250000,
+    "beds": 3,
+    "ber": "C1",
+    "type": "Detached",
+    "lat": 53.048281,
+    "lon": -7.319354,
+    "url": "https://www.daft.ie/for-sale/23-carmody-way-fairgreen-portlaoise-co-laois/6743099"
+  },
+  {
     "id": "6743922",
     "town": "Portlaoise",
     "title": "21 Lake Drive, Kilminchy, Kilminchy, Co. Laois, R32FPW5",
@@ -516,30 +540,6 @@
     "url": "https://www.daft.ie/for-sale/32-borris-little-portlaoise-co-laois/6653557"
   },
   {
-    "id": "6649264",
-    "town": "Portlaoise",
-    "title": "4 Castle Drive, Kilminchy, Kilminchy, Co. Laois, R32VP7T",
-    "price": 275000,
-    "beds": 3,
-    "ber": "C2",
-    "type": "Semi-D",
-    "lat": 53.043756,
-    "lon": -7.269818,
-    "url": "https://www.daft.ie/for-sale/4-castle-drive-kilminchy-kilminchy-co-laois/6649264"
-  },
-  {
-    "id": "6639132",
-    "town": "Portlaoise",
-    "title": "402 MARKET MEWS, MARYBOROUGH VILLAGE, PORTLAOISE, Co. Laois, R32VX5P",
-    "price": 285000,
-    "beds": 3,
-    "ber": "C",
-    "type": "Semi-D",
-    "lat": 53.035764,
-    "lon": -7.324578,
-    "url": "https://www.daft.ie/for-sale/402-market-mews-maryborough-village-portlaoise-co-laois/6639132"
-  },
-  {
     "id": "6743890",
     "town": "Drogheda",
     "title": "50 Hand Street, Drogheda, Co. Louth, A92C3CP",
@@ -720,18 +720,6 @@
     "url": "https://www.daft.ie/for-sale/28-knockbrack-downs-drogheda-co-louth/6712560"
   },
   {
-    "id": "6711490",
-    "town": "Drogheda",
-    "title": "166 Brookville, Drogheda, Drogheda, Co. Louth, A92V6PT",
-    "price": 345000,
-    "beds": 3,
-    "ber": "C",
-    "type": "Semi-D",
-    "lat": 53.727223,
-    "lon": -6.347275,
-    "url": "https://www.daft.ie/for-sale/166-brookville-drogheda-drogheda-co-louth/6711490"
-  },
-  {
     "id": "6698388",
     "town": "Drogheda",
     "title": "23 Weirhope, Marsh Road, Drogheda, Co. Louth, A92KX4P",
@@ -778,6 +766,18 @@
     "lat": 53.723176,
     "lon": -6.345236,
     "url": "https://www.daft.ie/for-sale/78-ascal-a-haon-drogheda-co-louth/6678557"
+  },
+  {
+    "id": "6678002",
+    "town": "Drogheda",
+    "title": "64 College Rise, Drogheda, Co. Louth, A92Y2PY",
+    "price": 300000,
+    "beds": 4,
+    "ber": "E",
+    "type": "Semi-D",
+    "lat": 53.724382,
+    "lon": -6.334507,
+    "url": "https://www.daft.ie/for-sale/64-college-rise-drogheda-co-louth/6678002"
   },
   {
     "id": "6726328",
