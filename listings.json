@@ -204,18 +204,6 @@
     "url": "https://www.daft.ie/for-sale/11-the-green-college-farm-newbridge-co-kildare/6657209"
   },
   {
-    "id": "6622540",
-    "town": "Newbridge",
-    "title": "25 College Orchard, Newbridge, Co. Kildare, W12P968",
-    "price": 350000,
-    "beds": 3,
-    "ber": "C3",
-    "type": "Semi-D",
-    "lat": 53.186547,
-    "lon": -6.798183,
-    "url": "https://www.daft.ie/for-sale/25-college-orchard-newbridge-co-kildare/6622540"
-  },
-  {
     "id": "6162016",
     "town": "Newbridge",
     "title": "P\u00e1irc Na Manach, The Grove, Newbridge, Co. Kildare",
@@ -310,6 +298,18 @@
     "lat": 53.16028,
     "lon": -7.202252,
     "url": "https://www.daft.ie/for-sale/29-patrick-street-portarlington-co-offaly/6663758"
+  },
+  {
+    "id": "6746069",
+    "town": "Portlaoise",
+    "title": "Shamrock Lodge, Abbeyleix Road, Portlaoise, Co. Laois, R32Y92Y",
+    "price": 275000,
+    "beds": 3,
+    "ber": "G",
+    "type": "Detached",
+    "lat": 53.031444,
+    "lon": -7.302308,
+    "url": "https://www.daft.ie/for-sale/shamrock-lodge-abbeyleix-road-portlaoise-co-laois/6746069"
   },
   {
     "id": "6744940",
@@ -538,18 +538,6 @@
     "lat": 53.04831,
     "lon": -7.266205,
     "url": "https://www.daft.ie/for-sale/18-lake-vale-kilminchy-portlaoise-co-laois/6671273"
-  },
-  {
-    "id": "6653557",
-    "town": "Portlaoise",
-    "title": "32 Borris Little, Portlaoise, Co. Laois, R32WAA3",
-    "price": 330000,
-    "beds": 3,
-    "ber": "C",
-    "type": "Semi-D",
-    "lat": 53.041408,
-    "lon": -7.289077,
-    "url": "https://www.daft.ie/for-sale/32-borris-little-portlaoise-co-laois/6653557"
   },
   {
     "id": "6743890",
