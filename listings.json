@@ -84,6 +84,18 @@
     "url": "https://www.daft.ie/new-home-for-sale/oak-church-kildare-co-kildare/3592182"
   },
   {
+    "id": "6746326",
+    "town": "Newbridge",
+    "title": "7 The Close, College Farm, Newbridge, Co. Kildare, W12R768",
+    "price": 330000,
+    "beds": 3,
+    "ber": "D",
+    "type": "Semi-D",
+    "lat": 53.186281,
+    "lon": -6.800402,
+    "url": "https://www.daft.ie/for-sale/7-the-close-college-farm-newbridge-co-kildare/6746326"
+  },
+  {
     "id": "6730482",
     "town": "Newbridge",
     "title": "25 The Close, Curragh Grange, Newbridge, Co. Kildare, W12EW70",
@@ -118,18 +130,6 @@
     "lat": 53.171395,
     "lon": -6.812292,
     "url": "https://www.daft.ie/for-sale/223-the-oaks-newbridge-co-kildare/6727238"
-  },
-  {
-    "id": "6720999",
-    "town": "Newbridge",
-    "title": "3312 Lakeside Park, Newbridge, Co. Kildare, W12NH72",
-    "price": 250000,
-    "beds": 3,
-    "ber": "C3",
-    "type": "End of Terrace",
-    "lat": 53.180422,
-    "lon": -6.815764,
-    "url": "https://www.daft.ie/for-sale/3312-lakeside-park-newbridge-co-kildare/6720999"
   },
   {
     "id": "6692801",
@@ -504,16 +504,16 @@
     "url": "https://www.daft.ie/for-sale/1-upper-beladd-portlaoise-co-laois/6671282"
   },
   {
-    "id": "6671273",
+    "id": "6653557",
     "town": "Portlaoise",
-    "title": "18 Lake Vale, Kilminchy, Portlaoise, Co. Laois, R32D7XA",
-    "price": 320000,
-    "beds": 4,
+    "title": "32 Borris Little, Portlaoise, Co. Laois, R32WAA3",
+    "price": 330000,
+    "beds": 3,
     "ber": "C",
     "type": "Semi-D",
-    "lat": 53.04831,
-    "lon": -7.266205,
-    "url": "https://www.daft.ie/for-sale/18-lake-vale-kilminchy-portlaoise-co-laois/6671273"
+    "lat": 53.041408,
+    "lon": -7.289077,
+    "url": "https://www.daft.ie/for-sale/32-borris-little-portlaoise-co-laois/6653557"
   },
   {
     "id": "6743890",
@@ -912,18 +912,6 @@
     "url": "https://www.daft.ie/for-sale/65-cypress-gardens-bay-estate-blackrock-co-louth/6708666"
   },
   {
-    "id": "6682407",
-    "town": "Dundalk",
-    "title": "57 Anne Street, Dundalk, Co. Louth, A91E0F4",
-    "price": 245000,
-    "beds": 3,
-    "ber": "D2",
-    "type": "Terrace",
-    "lat": 54.0007,
-    "lon": -6.4068,
-    "url": "https://www.daft.ie/for-sale/57-anne-street-dundalk-co-louth/6682407"
-  },
-  {
     "id": "6704591",
     "town": "Dundalk",
     "title": "55 Woodville Manor, Dundalk, Dundalk, Co. Louth, A91A3Y7",
@@ -996,15 +984,27 @@
     "url": "https://www.daft.ie/for-sale/29-emer-terrace-castletown-road-dundalk-co-louth/6676765"
   },
   {
-    "id": "6675781",
+    "id": "6743453",
     "town": "Dundalk",
-    "title": "11 Sutton Court, Seatown Place, Dundalk, Co. Louth, A91D2FV",
-    "price": 325000,
+    "title": "11 Carlinn Drive, Mullaharlin Road, Dundalk, Co. Louth, A91Y67T",
+    "price": 360000,
     "beds": 3,
-    "ber": "C",
+    "ber": "A3",
     "type": "Semi-D",
-    "lat": 54.004905,
-    "lon": -6.389846,
-    "url": "https://www.daft.ie/for-sale/11-sutton-court-seatown-place-dundalk-co-louth/6675781"
+    "lat": 53.980771,
+    "lon": -6.396271,
+    "url": "https://www.daft.ie/for-sale/11-carlinn-drive-mullaharlin-road-dundalk-co-louth/6743453"
+  },
+  {
+    "id": "6664761",
+    "town": "Dundalk",
+    "title": "298 Greenacres, Dundalk, Co. Louth, A91F5P8",
+    "price": 270000,
+    "beds": 4,
+    "ber": "E1",
+    "type": "House",
+    "lat": 53.997251,
+    "lon": -6.393977,
+    "url": "https://www.daft.ie/for-sale/298-greenacres-dundalk-co-louth/6664761"
   }
 ]
