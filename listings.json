@@ -276,6 +276,18 @@
     "url": "https://www.daft.ie/for-sale/29-patrick-street-portarlington-co-offaly/6663758"
   },
   {
+    "id": "6747617",
+    "town": "Portlaoise",
+    "title": "Deiseach, 52 Beladd Lower, Beladd, Portlaoise, Co. Laois, R32WRF1",
+    "price": 285000,
+    "beds": 3,
+    "ber": "E",
+    "type": "Detached",
+    "lat": 53.032032,
+    "lon": -7.275229,
+    "url": "https://www.daft.ie/for-sale/deiseach-52-beladd-lower-beladd-portlaoise-co-laois/6747617"
+  },
+  {
     "id": "6746069",
     "town": "Portlaoise",
     "title": "Shamrock Lodge, Abbeyleix Road, Portlaoise, Co. Laois, R32Y92Y",
@@ -502,18 +514,6 @@
     "lat": 53.031337,
     "lon": -7.27089,
     "url": "https://www.daft.ie/for-sale/1-upper-beladd-portlaoise-co-laois/6671282"
-  },
-  {
-    "id": "6653557",
-    "town": "Portlaoise",
-    "title": "32 Borris Little, Portlaoise, Co. Laois, R32WAA3",
-    "price": 330000,
-    "beds": 3,
-    "ber": "C",
-    "type": "Semi-D",
-    "lat": 53.041408,
-    "lon": -7.289077,
-    "url": "https://www.daft.ie/for-sale/32-borris-little-portlaoise-co-laois/6653557"
   },
   {
     "id": "6743890",
