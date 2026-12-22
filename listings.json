@@ -276,6 +276,42 @@
     "url": "https://www.daft.ie/for-sale/29-patrick-street-portarlington-co-offaly/6663758"
   },
   {
+    "id": "6532968",
+    "town": "Portarlington",
+    "title": "19 Crann Nua, Edenderry Road, Portarlington, Co. Laois, R32F864",
+    "price": 305000,
+    "beds": 4,
+    "ber": "B3",
+    "type": "Semi-D",
+    "lat": 53.170053,
+    "lon": -7.184189,
+    "url": "https://www.daft.ie/for-sale/19-crann-nua-edenderry-road-portarlington-co-laois/6532968"
+  },
+  {
+    "id": "6663438",
+    "town": "Portlaoise",
+    "title": "73 Laurel Drive,, Esker Hills,, Portlaoise,, Co. Laois, R32N6CD",
+    "price": 315000,
+    "beds": 3,
+    "ber": "B",
+    "type": "Semi-D",
+    "lat": 53.042277,
+    "lon": -7.297596,
+    "url": "https://www.daft.ie/for-sale/73-laurel-drive-esker-hills-portlaoise-co-laois/6663438"
+  },
+  {
+    "id": "6725501",
+    "town": "Portlaoise",
+    "title": "33 Glenkeen Park,, Fairgreen,, Portlaoise, Co. Laois",
+    "price": 265000,
+    "beds": 3,
+    "ber": "B",
+    "type": "Semi-D",
+    "lat": 53.048581,
+    "lon": -7.321728,
+    "url": "https://www.daft.ie/for-sale/33-glenkeen-park-fairgreen-portlaoise-co-laois/6725501"
+  },
+  {
     "id": "6747617",
     "town": "Portlaoise",
     "title": "Deiseach, 52 Beladd Lower, Beladd, Portlaoise, Co. Laois, R32WRF1",
@@ -492,30 +528,6 @@
     "url": "https://www.daft.ie/for-sale/46-beechfield-portlaoise-co-laois/6688846"
   },
   {
-    "id": "6688807",
-    "town": "Portlaoise",
-    "title": "26 Coote Street, Portlaoise, Co. Laois, R32V09R",
-    "price": 280000,
-    "beds": 3,
-    "ber": "C3",
-    "type": "Detached",
-    "lat": 53.035782,
-    "lon": -7.304296,
-    "url": "https://www.daft.ie/for-sale/26-coote-street-portlaoise-co-laois/6688807"
-  },
-  {
-    "id": "6671282",
-    "town": "Portlaoise",
-    "title": "1 Upper Beladd, Portlaoise, Co. Laois, R32PX0H",
-    "price": 320000,
-    "beds": 3,
-    "ber": "C2",
-    "type": "Semi-D",
-    "lat": 53.031337,
-    "lon": -7.27089,
-    "url": "https://www.daft.ie/for-sale/1-upper-beladd-portlaoise-co-laois/6671282"
-  },
-  {
     "id": "6743890",
     "town": "Drogheda",
     "title": "50 Hand Street, Drogheda, Co. Louth, A92C3CP",
@@ -684,18 +696,6 @@
     "url": "https://www.daft.ie/for-sale/29-elmwood-close-termonabbey-drogheda-co-louth/6714720"
   },
   {
-    "id": "6712560",
-    "town": "Drogheda",
-    "title": "28 Knockbrack Downs, Drogheda, Co. Louth, A92N8H3",
-    "price": 295000,
-    "beds": 3,
-    "ber": "C2",
-    "type": "Terrace",
-    "lat": 53.700353,
-    "lon": -6.366318,
-    "url": "https://www.daft.ie/for-sale/28-knockbrack-downs-drogheda-co-louth/6712560"
-  },
-  {
     "id": "6698388",
     "town": "Drogheda",
     "title": "23 Weirhope, Marsh Road, Drogheda, Co. Louth, A92KX4P",
@@ -754,6 +754,18 @@
     "lat": 53.724382,
     "lon": -6.334507,
     "url": "https://www.daft.ie/for-sale/64-college-rise-drogheda-co-louth/6678002"
+  },
+  {
+    "id": "6677446",
+    "town": "Drogheda",
+    "title": "3 Trinity Gardens, Drogheda, Co. Louth, A92TW1A",
+    "price": 285000,
+    "beds": 3,
+    "ber": "D2",
+    "type": "End of Terrace",
+    "lat": 53.7181665,
+    "lon": -6.3616359,
+    "url": "https://www.daft.ie/for-sale/3-trinity-gardens-drogheda-co-louth/6677446"
   },
   {
     "id": "6726328",
